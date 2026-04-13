@@ -1,0 +1,540 @@
+{% extends 'base.html' %}
+
+{% block title %}Taýýar Eşikler | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+    
+    /* Sahypa stilleri */
+    .list-wrapper {
+        position: relative;
+        z-index: 1;
+        padding: 20px 0;
+        min-height: 85vh;
+    }
+    
+    /* Premium gradient fon */
+    .animated-bg-list {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        z-index: -2;
+    }
+    
+    .animated-bg-list::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9d8fd 50%, #fef3c7 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        opacity: 0.9;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Dekoratiw şekiller */
+    .shape-1, .shape-2, .shape-3, .shape-4 {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: -1;
+        animation: floatShape 20s infinite ease-in-out;
+    }
+    
+    .shape-1 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.1));
+        top: -100px;
+        left: -100px;
+    }
+    
+    .shape-2 {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(240, 147, 251, 0.25), rgba(102, 126, 234, 0.1));
+        bottom: -150px;
+        right: -150px;
+        animation-delay: 3s;
+    }
+    
+    .shape-3 {
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(79, 172, 254, 0.25), rgba(0, 242, 254, 0.1));
+        top: 40%;
+        left: 70%;
+        animation-delay: 6s;
+    }
+    
+    .shape-4 {
+        width: 350px;
+        height: 350px;
+        background: radial-gradient(circle, rgba(56, 239, 125, 0.2), rgba(17, 153, 142, 0.1));
+        bottom: 20%;
+        left: 10%;
+        animation-delay: 2s;
+    }
+    
+    @keyframes floatShape {
+        0%, 100% {
+            transform: translate(0, 0) scale(1);
+        }
+        33% {
+            transform: translate(50px, -50px) scale(1.1);
+        }
+        66% {
+            transform: translate(-30px, 30px) scale(0.95);
+        }
+    }
+    
+    /* Sahypa başlygy */
+    .page-header {
+        margin-bottom: 35px;
+        animation: slideDown 0.6s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .page-header h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1a1a2e, #2d3748);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    
+    .page-header p {
+        color: #6c757d;
+        margin: 8px 0 0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .page-header p i {
+        color: #667eea;
+    }
+    
+    /* Täze eşik goş düwmesi */
+    .btn-new {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border: none;
+        border-radius: 16px;
+        padding: 10px 24px;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 8px 20px rgba(40, 167, 69, 0.25);
+    }
+    
+    .btn-new:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(40, 167, 69, 0.35);
+        color: white;
+    }
+    
+    /* Kartoçkalar */
+    .product-card {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: fadeInUp 0.6s ease-out;
+        animation-fill-mode: both;
+        height: 100%;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+    }
+    
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.12);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Animasiýa delayler */
+    .product-card:nth-child(1) { animation-delay: 0.05s; }
+    .product-card:nth-child(2) { animation-delay: 0.1s; }
+    .product-card:nth-child(3) { animation-delay: 0.15s; }
+    .product-card:nth-child(4) { animation-delay: 0.2s; }
+    .product-card:nth-child(5) { animation-delay: 0.25s; }
+    .product-card:nth-child(6) { animation-delay: 0.3s; }
+    
+    /* Surat bölegi */
+    .card-img-wrapper {
+        position: relative;
+        height: 220px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    }
+    
+    .card-img-top-custom {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    
+    .product-card:hover .card-img-top-custom {
+        transform: scale(1.05);
+    }
+    
+    .no-image {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #e9ecef, #dee2e6);
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+    
+    .no-image i {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    /* Kartoçka mazmuny */
+    .card-body-custom {
+        padding: 20px;
+    }
+    
+    .card-title-custom {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 12px;
+        line-height: 1.3;
+    }
+    
+    .price-tag {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-block;
+        margin-bottom: 12px;
+    }
+    
+    .product-details {
+        margin-top: 12px;
+    }
+    
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        font-size: 0.8rem;
+    }
+    
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-label {
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    .detail-value {
+        color: #2d3748;
+        font-weight: 600;
+    }
+    
+    /* Kartoçka footer */
+    .card-footer-custom {
+        padding: 15px 20px;
+        background: rgba(102, 126, 234, 0.05);
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-view {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 12px;
+        padding: 8px 16px;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        justify-content: center;
+    }
+    
+    .btn-view:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(102, 126, 234, 0.3);
+        color: white;
+    }
+    
+    .btn-deliver {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border: none;
+        border-radius: 12px;
+        padding: 8px 16px;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        justify-content: center;
+    }
+    
+    .btn-deliver:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(40, 167, 69, 0.3);
+        color: white;
+    }
+    
+    /* Boş ýagdaý */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(20px);
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+    
+    .empty-state p {
+        color: #a0aec0;
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .list-wrapper {
+            padding: 15px 0;
+        }
+        
+        .page-header h2 {
+            font-size: 1.4rem;
+        }
+        
+        .page-header p {
+            font-size: 0.8rem;
+        }
+        
+        .btn-new {
+            padding: 6px 16px;
+            font-size: 0.8rem;
+        }
+        
+        .card-title-custom {
+            font-size: 1rem;
+        }
+        
+        .card-img-wrapper {
+            height: 180px;
+        }
+        
+        .card-footer-custom {
+            flex-direction: column;
+        }
+        
+        .btn-view, .btn-deliver {
+            width: 100%;
+        }
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+    }
+</style>
+
+<div class="list-wrapper">
+    <!-- Animasiýa fon -->
+    <div class="animated-bg-list"></div>
+    
+    <!-- Dekoratiw şekiller -->
+    <div class="shape-1"></div>
+    <div class="shape-2"></div>
+    <div class="shape-3"></div>
+    <div class="shape-4"></div>
+    
+    <div class="container">
+        <!-- Sahypa başlygy -->
+        <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2>
+                    <i class="fas fa-tshirt me-2" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                    Taýýar Eşikler
+                </h2>
+                <p>
+                    <i class="fas fa-boxes me-1"></i>
+                    Taýýar eşikler sanawy we dolandyryş
+                </p>
+            </div>
+            <a href="{% url 'tayyar_esik_create' %}" class="btn-new">
+                <i class="fas fa-plus-circle"></i>
+                Täze eşik goş
+            </a>
+        </div>
+        
+        <!-- Eşikler kartoçkasy -->
+        <div class="row g-4">
+            {% for esik in esikler %}
+            <div class="col-md-6 col-lg-4">
+                <div class="product-card">
+                    <!-- Surat bölegi -->
+                    <div class="card-img-wrapper">
+                        {% if esik.surat %}
+                        <img src="{{ esik.surat.url }}" class="card-img-top-custom" alt="{{ esik.ady }}">
+                        {% else %}
+                        <div class="no-image">
+                            <div class="text-center">
+                                <i class="fas fa-image"></i>
+                                <span>Surat ýok</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Mazmun bölegi -->
+                    <div class="card-body-custom">
+                        <h5 class="card-title-custom">{{ esik.ady }}</h5>
+                        <div class="price-tag">
+                            <i class="fas fa-tag"></i> {{ esik.bahasy }} TMT
+                        </div>
+                        <div class="product-details">
+                            <div class="detail-item">
+                                <span class="detail-label"><i class="fas fa-ruler"></i> Ölçeg:</span>
+                                <span class="detail-value">{{ esik.olcegi|default:"-" }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label"><i class="fas fa-palette"></i> Reňk:</span>
+                                <span class="detail-value">{{ esik.rengi|default:"-" }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label"><i class="fas fa-boxes"></i> Mukdary:</span>
+                                <span class="detail-value">{{ esik.mukdary }} sany</span>
+                            </div>
+                            {% if esik.mata_gornushi %}
+                            <div class="detail-item">
+                                <span class="detail-label"><i class="fas fa-fabric"></i> Mata:</span>
+                                <span class="detail-value">{{ esik.mata_gornushi }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                >
+                  
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="fas fa-tshirt"></i>
+                    <p>Entäk taýýar eşik ýok</p>
+                    <a href="{% url 'tayyar_esik_create' %}" class="btn-new">
+                        <i class="fas fa-plus-circle"></i>
+                        Täze eşik goş
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Suratlara ýüklenme animasiýasy
+    const images = document.querySelectorAll('.card-img-top-custom');
+    images.forEach(img => {
+        img.addEventListener('load', function() {
+            this.style.opacity = '0';
+            setTimeout(() => {
+                this.style.transition = 'opacity 0.5s ease';
+                this.style.opacity = '1';
+            }, 100);
+        });
+        if (img.complete) {
+            img.style.opacity = '1';
+        }
+    });
+    
+    console.log('👕 Taýýar eşikler list sahypasy - Tikinçi programmasy');
+</script>
+{% endblock %}

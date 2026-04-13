@@ -1,0 +1,689 @@
+<!-- templates/musteri_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ musteri.ady }} {{ musteri.familiyasy }} | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    /* Base.html-däki stiller bilen çaknyşmazlyk üçin düzedişler */
+    .container.mt-4 {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+    
+    /* Sahypa stilleri - base.html bilen sazlaşykly */
+    .detail-wrapper {
+        position: relative;
+        z-index: 1;
+        padding: 20px 0 40px;
+        min-height: 70vh;
+    }
+    
+    /* Premium gradient fon - diňe bu sahypa üçin */
+    .animated-bg-detail {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        z-index: -2;
+    }
+    
+    .animated-bg-detail::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9d8fd 50%, #fef3c7 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        opacity: 0.9;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Sahypa başlygy */
+    .page-header {
+        margin-bottom: 30px;
+        animation: slideDown 0.6s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .page-header h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1a1a2e, #2d3748);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    
+    .page-header p {
+        color: #6c757d;
+        margin: 8px 0 0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .page-header p i {
+        color: #667eea;
+    }
+    
+    /* Yzyna dolan düwmesi */
+    .btn-back {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        border: none;
+        border-radius: 14px;
+        padding: 8px 20px;
+        color: white;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-back:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(108, 117, 125, 0.3);
+        color: white;
+    }
+    
+    /* Kartoçkalar */
+    .info-card {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(20px);
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: fadeInUp 0.6s ease-out;
+        animation-fill-mode: both;
+        height: 100%;
+    }
+    
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Kartoçka headerleri */
+    .card-header-custom {
+        padding: 18px 22px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .card-header-custom::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent 70%);
+        animation: rotateSlow 20s linear infinite;
+    }
+    
+    @keyframes rotateSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .card-header-custom h5 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: -0.3px;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .card-header-custom h5 i {
+        font-size: 1.1rem;
+    }
+    
+    /* Müşderi maglumat kartoçkasy - Mawy */
+    .header-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+    
+    /* Zakazlar kartoçkasy - Ýaşyl */
+    .header-success {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+    }
+    
+    /* Alnan eşikler kartoçkasy - Gök */
+    .header-info {
+        background: linear-gradient(135deg, #17a2b8, #0d6efd);
+        color: white;
+    }
+    
+    /* Indiki tikmeli eşikler - Mawy */
+    .header-warning {
+        background: linear-gradient(135deg, #ffc107, #fd7e14);
+        color: white;
+    }
+    
+    /* Maglumat tablisasy */
+    .info-table {
+        width: 100%;
+        margin: 0;
+    }
+    
+    .info-table tr {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .info-table tr:last-child {
+        border-bottom: none;
+    }
+    
+    .info-table th {
+        width: 35%;
+        padding: 14px 20px;
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 0.3px;
+        background: transparent;
+    }
+    
+    .info-table td {
+        padding: 14px 20px;
+        color: #2d3748;
+        font-size: 0.85rem;
+        font-weight: 500;
+        background: transparent;
+    }
+    
+    .info-table th i {
+        width: 25px;
+        color: #667eea;
+    }
+    
+    /* Tablisa stilleri */
+    .table-custom {
+        margin: 0;
+    }
+    
+    .table-custom thead th {
+        background: #f8f9fa;
+        color: #4a5568;
+        font-weight: 700;
+        padding: 12px 16px;
+        border: none;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .table-custom tbody td {
+        padding: 12px 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+        color: #2d3748;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .table-custom tbody tr {
+        transition: all 0.3s ease;
+    }
+    
+    .table-custom tbody tr:hover {
+        background: linear-gradient(90deg, rgba(102, 126, 234, 0.04), rgba(118, 75, 162, 0.04));
+    }
+    
+    /* Badge stilleri */
+    .badge-status {
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.7rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .badge-warning {
+        background: linear-gradient(135deg, #fff3e0, #ffe4cc);
+        color: #ed8936;
+        border: 1px solid rgba(237, 137, 54, 0.2);
+    }
+    
+    .badge-info {
+        background: linear-gradient(135deg, #e3f2fd, #d1ecf9);
+        color: #3182ce;
+        border: 1px solid rgba(49, 130, 206, 0.2);
+    }
+    
+    .badge-success {
+        background: linear-gradient(135deg, #e6f7e6, #d1f2d1);
+        color: #38a169;
+        border: 1px solid rgba(56, 161, 105, 0.2);
+    }
+    
+    .badge-secondary {
+        background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+        color: #718096;
+        border: 1px solid rgba(113, 128, 150, 0.2);
+    }
+    
+    /* Gör düwmesi */
+    .btn-view-sm {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 10px;
+        padding: 4px 12px;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .btn-view-sm:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(102, 126, 234, 0.3);
+        color: white;
+    }
+    
+    /* Boş ýagdaý */
+    .empty-state-small {
+        text-align: center;
+        padding: 40px 20px;
+    }
+    
+    .empty-state-small i {
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 10px;
+        display: inline-block;
+    }
+    
+    .empty-state-small p {
+        color: #a0aec0;
+        font-size: 0.85rem;
+        margin: 0;
+    }
+    
+    /* Card body */
+    .card-body-custom {
+        padding: 0;
+    }
+    
+    /* Animasiýa delayler */
+    .info-card:nth-child(1) { animation-delay: 0.05s; }
+    .info-card:nth-child(2) { animation-delay: 0.1s; }
+    .info-card:nth-child(3) { animation-delay: 0.15s; }
+    .info-card:nth-child(4) { animation-delay: 0.2s; }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .detail-wrapper {
+            padding: 15px 0 30px;
+        }
+        
+        .page-header h2 {
+            font-size: 1.3rem;
+        }
+        
+        .card-header-custom {
+            padding: 14px 18px;
+        }
+        
+        .card-header-custom h5 {
+            font-size: 0.9rem;
+        }
+        
+        .info-table th,
+        .info-table td {
+            padding: 10px 16px;
+            font-size: 0.75rem;
+        }
+        
+        .table-custom thead th,
+        .table-custom tbody td {
+            padding: 8px 12px;
+            font-size: 0.7rem;
+        }
+        
+        .btn-back {
+            padding: 6px 16px;
+            font-size: 0.75rem;
+        }
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+    }
+</style>
+
+<div class="detail-wrapper">
+    <!-- Animasiýa fon -->
+    <div class="animated-bg-detail"></div>
+    
+    <div class="container">
+        <!-- Sahypa başlygy -->
+        <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2>
+                    <i class="fas fa-user-circle me-2" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                    {{ musteri.ady }} {{ musteri.familiyasy }}
+                </h2>
+                <p>
+                    <i class="fas fa-id-card me-1"></i>
+                    Müşderiniň doly maglumatlary we zakaz taryhy
+                </p>
+            </div>
+            <a href="{% url 'musteri_list' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+                Müşderiler sanawyna
+            </a>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Müşderi maglumatlary kartoçkasy -->
+            <div class="col-md-4">
+                <div class="info-card">
+                    <div class="card-header-custom header-primary">
+                        <h5>
+                            <i class="fas fa-info-circle"></i>
+                            Şahsy maglumatlar
+                        </h5>
+                    </div>
+                    <div class="card-body-custom">
+                        <table class="info-table">
+                            <tr>
+                                <th><i class="fas fa-user me-2"></i> Ady:</th>
+                                <td><strong>{{ musteri.ady }} {{ musteri.familiyasy }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-phone me-2"></i> Telefon:</th>
+                                <td>{{ musteri.telefon }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-map-marker-alt me-2"></i> Adres:</th>
+                                <td>{{ musteri.adres|default:"Görkezilmedik" }}</td>
+                            </tr>
+                            <tr>
+                                <th><i class="fas fa-calendar-alt me-2"></i> Goşulan senesi:</th>
+                                <td>{{ musteri.doredilen_sene|date:"d.m.Y" }}</td>
+                            </tr>
+                            {% if musteri.user %}
+                            <tr>
+                                <th><i class="fas fa-signature me-2"></i> Ulanyjy:</th>
+                                <td>{{ musteri.user.username }}</td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zakazlar kartoçkasy -->
+            <div class="col-md-8">
+                <div class="info-card">
+                    <div class="card-header-custom header-success">
+                        <h5>
+                            <i class="fas fa-shopping-cart"></i>
+                            Zakazlar
+                            <span class="badge bg-light text-dark ms-2">{{ zakazlar|length }} sany</span>
+                        </h5>
+                    </div>
+                    <div class="card-body-custom">
+                        {% if zakazlar %}
+                            <div class="table-responsive">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Eşigiň ady</th>
+                                            <th>Mukdary</th>
+                                            <th>Baha</th>
+                                            <th>Ýagdaýy</th>
+                                            <th>Sene</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for zakaz in zakazlar %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>{{ zakaz.esik_ady|truncatechars:30 }}</td>
+                                            <td>{{ zakaz.mukdary }} sany</td>
+                                            <td>
+                                                {% if zakaz.umumy_baha > 0 %}
+                                                    <strong class="text-success">{{ zakaz.umumy_baha }} TMT</strong>
+                                                {% else %}
+                                                    <span class="badge-status badge-warning">Baha ýok</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if zakaz.durum == 'garasylyar' %}
+                                                    <span class="badge-status badge-warning">
+                                                        <i class="fas fa-hourglass-half"></i> Garaşylýar
+                                                    </span>
+                                                {% elif zakaz.durum == 'islenyar' %}
+                                                    <span class="badge-status badge-info">
+                                                        <i class="fas fa-cog fa-spin"></i> Işlenýär
+                                                    </span>
+                                                {% elif zakaz.durum == 'tayyar' %}
+                                                    <span class="badge-status badge-success">
+                                                        <i class="fas fa-check-circle"></i> Taýýar
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge-status badge-secondary">
+                                                        <i class="fas fa-truck"></i> Gowşuryldy
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ zakaz.doredilen_sene|date:"d.m.Y" }}</td>
+                                            <td>
+                                                <a href="{% url 'zakaz_detail' zakaz.pk %}" class="btn-view-sm">
+                                                    <i class="fas fa-eye"></i> Gör
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="empty-state-small">
+                                <i class="fas fa-shopping-bag"></i>
+                                <p>Bu müşderiniň zakazy ýok</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4 mt-2">
+            <!-- Alnan eşikler kartoçkasy -->
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="card-header-custom header-info">
+                        <h5>
+                            <i class="fas fa-box"></i>
+                            Alnan eşikler
+                            <span class="badge bg-light text-dark ms-2">{{ alnan_esikler|length }} sany</span>
+                        </h5>
+                    </div>
+                    <div class="card-body-custom">
+                        {% if alnan_esikler %}
+                            <div class="table-responsive">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Eşigiň ady</th>
+                                            <th>Berlen senesi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for esik in alnan_esikler %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>{{ esik.esik.ady }}</td>
+                                            <td>{{ esik.berlen_sene|date:"d.m.Y" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="empty-state-small">
+                                <i class="fas fa-box-open"></i>
+                                <p>Bu müşderä heniz eşik berilmedik</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Indiki tikmeli eşikler kartoçkasy -->
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="card-header-custom header-warning">
+                        <h5>
+                            <i class="fas fa-scissors"></i>
+                            Indiki tikmeli eşikler
+                            <span class="badge bg-light text-dark ms-2">{{ indiki_esikler|length }} sany</span>
+                        </h5>
+                    </div>
+                    <div class="card-body-custom">
+                        {% if indiki_esikler %}
+                            <div class="table-responsive">
+                                <table class="table table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Eşigiň ady</th>
+                                            <th>Mukdary</th>
+                                            <th>Baha</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for esik in indiki_esikler %}
+                                        <tr>
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>{{ esik.esik_ady|truncatechars:25 }}</td>
+                                            <td>{{ esik.mukdary }} sany\n                                            </td>
+                                            <td>
+                                                {% if esik.bahasy > 0 %}
+                                                    <strong class="text-success">{{ esik.bahasy }} TMT</strong>
+                                                {% else %}
+                                                    <span class="badge-status badge-warning">
+                                                        <i class="fas fa-clock"></i> Baha ýok
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'indiki_tikmeli_detail' esik.pk %}" class="btn-view-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="empty-state-small">
+                                <i class="fas fa-tshirt"></i>
+                                <p>Bu müşderiniň indiki tikmeli eşigi ýok</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tablisa setirlerine animasiýa
+    document.querySelectorAll('.table-custom tbody tr').forEach((row, index) => {
+        row.style.opacity = '0';
+        row.style.animation = `fadeInUp 0.3s ease-out ${index * 0.05}s forwards`;
+    });
+    
+    // Animasiýa stilini goş
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    console.log('👤 Müşderi detail sahypasy - Tikinçi programmasy');
+</script>
+{% endblock %}

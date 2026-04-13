@@ -1,0 +1,857 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrasiýa | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    /* Registrasiýa sahypasy üçin goşmaça stiller - giriş sahypasy bilen deň */
+    .register-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    }
+    
+    /* Animasiýa fon üçin gradient hereketi */
+    .animated-bg {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2, #f093fb, #4facfe);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        opacity: 0.15;
+        z-index: 0;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Uly geometrik şekiller */
+    .big-shape {
+        position: absolute;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+        border-radius: 50%;
+        filter: blur(40px);
+        pointer-events: none;
+        z-index: 0;
+        animation: floatBig 25s infinite ease-in-out;
+    }
+    
+    @keyframes floatBig {
+        0%, 100% {
+            transform: translate(0, 0) scale(1);
+        }
+        33% {
+            transform: translate(100px, -100px) scale(1.1);
+        }
+        66% {
+            transform: translate(-50px, 150px) scale(0.9);
+        }
+    }
+    
+    /* Uly aýlanalar */
+    .giant-circle {
+        position: absolute;
+        border: 3px solid rgba(102, 126, 234, 0.2);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        animation: rotateGiant 30s linear infinite;
+    }
+    
+    @keyframes rotateGiant {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    
+    /* Uly üçburçluklar */
+    .big-triangle {
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-left: 150px solid transparent;
+        border-right: 150px solid transparent;
+        border-bottom: 260px solid rgba(102, 126, 234, 0.1);
+        pointer-events: none;
+        z-index: 0;
+        animation: floatTriangle 20s infinite ease-in-out;
+    }
+    
+    @keyframes floatTriangle {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        50% {
+            transform: translateY(-100px) rotate(10deg);
+        }
+    }
+    
+    /* Uly bulutlar */
+    .giant-cloud {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 200px;
+        filter: blur(50px);
+        pointer-events: none;
+        z-index: 0;
+        animation: cloudMove 40s infinite linear;
+    }
+    
+    @keyframes cloudMove {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX(100%);
+        }
+    }
+    
+    /* Uly tolkunlar */
+    .big-wave {
+        position: absolute;
+        width: 200%;
+        height: 300px;
+        background: repeating-linear-gradient(90deg, 
+            transparent, 
+            transparent 50px, 
+            rgba(102, 126, 234, 0.1) 50px, 
+            rgba(118, 75, 162, 0.1) 100px);
+        transform: rotate(-10deg);
+        pointer-events: none;
+        z-index: 0;
+        animation: waveMove 15s infinite linear;
+    }
+    
+    @keyframes waveMove {
+        from {
+            transform: rotate(-10deg) translateX(-50%);
+        }
+        to {
+            transform: rotate(-10deg) translateX(0%);
+        }
+    }
+    
+    /* Registrasiýa kartoçkasy */
+    .register-card {
+        background: rgba(20, 18, 35, 0.95);
+        backdrop-filter: blur(25px);
+        border-radius: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+        max-width: 580px;
+        width: 100%;
+        margin: 20px;
+        animation: cardAppear 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    @keyframes cardAppear {
+        from {
+            opacity: 0;
+            transform: scale(0.8) rotate(-5deg);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+    }
+    
+    /* Kartoçka daşynda ýalpyldawuk çyzyk */
+    .register-card::before,
+    .register-card::after {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(135deg, #667eea, #764ba2, #f093fb, #4facfe);
+        border-radius: 40px;
+        z-index: -2;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+    
+    .register-card::after {
+        filter: blur(20px);
+    }
+    
+    .register-card:hover::before,
+    .register-card:hover::after {
+        opacity: 0.6;
+    }
+    
+    /* Header bölegi */
+    .register-header {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+        padding: 35px 35px 25px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .logo-wrapper {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 15px;
+    }
+    
+    .register-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        animation: iconPulse 2s infinite;
+        box-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+    }
+    
+    @keyframes iconPulse {
+        0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+        }
+        50% {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(102, 126, 234, 0.8);
+        }
+    }
+    
+    .register-icon i {
+        font-size: 2.5rem;
+        color: white;
+    }
+    
+    /* Döneýän halkalar */
+    .ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 110px;
+        height: 110px;
+        border: 2px solid rgba(102, 126, 234, 0.3);
+        border-radius: 50%;
+        animation: rotateRing 8s linear infinite;
+    }
+    
+    .ring:nth-child(2) {
+        width: 130px;
+        height: 130px;
+        animation: rotateRing 10s linear infinite reverse;
+        border-color: rgba(118, 75, 162, 0.3);
+    }
+    
+    @keyframes rotateRing {
+        from {
+            transform: translate(-50%, -50%) rotate(0deg);
+        }
+        to {
+            transform: translate(-50%, -50%) rotate(360deg);
+        }
+    }
+    
+    .register-header h3 {
+        color: white;
+        font-weight: 700;
+        font-size: 1.6rem;
+        margin: 15px 0 5px;
+        letter-spacing: -0.5px;
+    }
+    
+    .register-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.85rem;
+        margin: 0;
+    }
+    
+    /* Form bölegi */
+    .register-body {
+        padding: 30px 35px 40px;
+    }
+    
+    /* Iki sütünli düzüliş */
+    .two-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+    
+    /* Input stilleri */
+    .input-group-custom {
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    .input-group-custom label {
+        display: block;
+        margin-bottom: 8px;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 500;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    
+    .input-group-custom label i {
+        margin-right: 8px;
+        color: #667eea;
+    }
+    
+    .input-wrapper {
+        position: relative;
+    }
+    
+    .input-wrapper input {
+        width: 100%;
+        padding: 12px 40px 12px 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        color: white;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+    
+    .input-wrapper input:focus {
+        border-color: #667eea;
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+    }
+    
+    .input-wrapper input::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+        font-size: 0.85rem;
+    }
+    
+    .input-highlight {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        transition: width 0.3s ease;
+    }
+    
+    .input-wrapper input:focus ~ .input-highlight {
+        width: 100%;
+    }
+    
+    .input-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 0.9rem;
+        pointer-events: none;
+    }
+    
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.5);
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+    
+    .password-toggle:hover {
+        color: #667eea;
+        transform: translateY(-50%) scale(1.1);
+    }
+    
+    .small-hint {
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(255, 255, 255, 0.4);
+        margin-top: 5px;
+    }
+    
+    .btn-register {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 25px;
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        margin-top: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .btn-register::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .btn-register:hover::before {
+        left: 100%;
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-register:active {
+        transform: translateY(0);
+    }
+    
+    .btn-register i {
+        margin-right: 10px;
+    }
+    
+    .login-section {
+        text-align: center;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .login-section p {
+        color: rgba(255, 255, 255, 0.6);
+        margin: 0;
+    }
+    
+    .login-link {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .login-link:hover {
+        color: #764ba2;
+        transform: translateX(5px);
+    }
+    
+    .error-message {
+        background: rgba(220, 53, 69, 0.15);
+        border: 1px solid rgba(220, 53, 69, 0.5);
+        border-radius: 15px;
+        padding: 12px 18px;
+        margin-bottom: 25px;
+        color: #ff6b6b;
+        font-size: 0.85rem;
+        animation: shakeError 0.5s ease;
+        backdrop-filter: blur(5px);
+    }
+    
+    .error-message ul {
+        margin: 5px 0 0 20px;
+        padding: 0;
+    }
+    
+    .error-message li {
+        margin: 3px 0;
+    }
+    
+    @keyframes shakeError {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+    
+    .btn-register.loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+    
+    .btn-register.loading i {
+        animation: spinLoading 1s linear infinite;
+    }
+    
+    @keyframes spinLoading {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Tassyklama parol üçin ýörite stiller */
+    .password-strength {
+        height: 3px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+        margin-top: 8px;
+        overflow: hidden;
+    }
+    
+    .password-strength-bar {
+        width: 0%;
+        height: 100%;
+        transition: width 0.3s ease, background 0.3s ease;
+    }
+    
+    @media (max-width: 640px) {
+        .register-card {
+            margin: 15px;
+            max-width: calc(100% - 30px);
+        }
+        
+        .two-columns {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+        
+        .register-header {
+            padding: 25px 20px;
+        }
+        
+        .register-body {
+            padding: 25px 20px 30px;
+        }
+        
+        .register-icon {
+            width: 65px;
+            height: 65px;
+        }
+        
+        .register-icon i {
+            font-size: 2rem;
+        }
+        
+        .ring {
+            width: 90px;
+            height: 90px;
+        }
+        
+        .ring:nth-child(2) {
+            width: 105px;
+            height: 105px;
+        }
+        
+        .register-header h3 {
+            font-size: 1.4rem;
+        }
+    }
+    
+    input:-webkit-autofill,
+    input:-webkit-autofill:focus {
+        -webkit-text-fill-color: white;
+        -webkit-box-shadow: 0 0 0px 1000px rgba(20, 18, 35, 0.95) inset;
+        transition: background-color 5000s ease-in-out 0s;
+    }
+</style>
+
+<div class="register-wrapper">
+    <!-- Animasiýa fon -->
+    <div class="animated-bg"></div>
+    
+    <!-- Uly geometrik şekiller -->
+    <div class="big-shape" style="width: 500px; height: 500px; top: -150px; left: -150px; animation-duration: 20s;"></div>
+    <div class="big-shape" style="width: 700px; height: 700px; bottom: -200px; right: -200px; animation-duration: 25s; animation-delay: 2s;"></div>
+    <div class="big-shape" style="width: 400px; height: 400px; top: 50%; left: 50%; transform: translate(-50%, -50%); animation-duration: 30s;"></div>
+    
+    <!-- Uly aýlanalar -->
+    <div class="giant-circle" style="width: 800px; height: 800px; top: -200px; left: -200px;"></div>
+    <div class="giant-circle" style="width: 600px; height: 600px; bottom: -100px; right: -100px; animation-direction: reverse;"></div>
+    <div class="giant-circle" style="width: 1000px; height: 1000px; top: 20%; left: 30%; animation-duration: 40s;"></div>
+    
+    <!-- Uly üçburçluklar -->
+    <div class="big-triangle" style="top: 10%; right: 5%; animation-duration: 18s;"></div>
+    <div class="big-triangle" style="bottom: 5%; left: 5%; transform: rotate(180deg); animation-duration: 22s;"></div>
+    <div class="big-triangle" style="top: 60%; left: 80%; transform: rotate(60deg); animation-duration: 25s;"></div>
+    
+    <!-- Uly bulutlar -->
+    <div class="giant-cloud" style="width: 400px; height: 200px; top: 20%; left: -200px; animation-duration: 35s;"></div>
+    <div class="giant-cloud" style="width: 500px; height: 250px; bottom: 10%; right: -250px; animation-duration: 45s; animation-direction: reverse;"></div>
+    
+    <!-- Uly tolkunlar -->
+    <div class="big-wave" style="top: 0; opacity: 0.3;"></div>
+    <div class="big-wave" style="bottom: 0; transform: rotate(10deg); opacity: 0.2;"></div>
+    
+    <!-- Registrasiýa Kartoçkasy -->
+    <div class="register-card">
+        <div class="register-header">
+            <div class="logo-wrapper">
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="register-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+            </div>
+            <h3>Täze Hasap Açyň!</h3>
+            <p>Tikinçi programmasyna goşulyň we işiňize başlaň</p>
+        </div>
+        
+        <div class="register-body">
+            <!-- Ýalňyşlyk bildirişi -->
+            {% if form.errors %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Ýalňyşlyk:</strong> Formany dogry dolduryň.
+                {% if form.errors %}
+                <ul>
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <li>{{ field|title }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            <form method="post" id="registerForm">
+                {% csrf_token %}
+                
+                <div class="two-columns">
+                    <div class="input-group-custom">
+                        <label><i class="fas fa-user"></i> Ady</label>
+                        <div class="input-wrapper">
+                            <input type="text" 
+                                   name="first_name" 
+                                   id="id_first_name"
+                                   placeholder="Adyňyzy ýazyň"
+                                   required>
+                            <div class="input-highlight"></div>
+                            <i class="fas fa-user input-icon"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group-custom">
+                        <label><i class="fas fa-user"></i> Familiýasy</label>
+                        <div class="input-wrapper">
+                            <input type="text" 
+                                   name="last_name" 
+                                   id="id_last_name"
+                                   placeholder="Familiýaňyzy ýazyň"
+                                   required>
+                            <div class="input-highlight"></div>
+                            <i class="fas fa-user input-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-group-custom">
+                    <label><i class="fas fa-at"></i> Ulanyjy ady</label>
+                    <div class="input-wrapper">
+                        <input type="text" 
+                               name="username" 
+                               id="id_username"
+                               placeholder="Ulanyjy adyňyzy ýazyň"
+                               required
+                               autocomplete="off">
+                        <div class="input-highlight"></div>
+                        <i class="fas fa-id-card input-icon"></i>
+                    </div>
+                    <small class="small-hint">150 simwoldan az. Harplar, sanlar we @/./+/-/_</small>
+                </div>
+                
+                <div class="input-group-custom">
+                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <div class="input-wrapper">
+                        <input type="email" 
+                               name="email" 
+                               id="id_email"
+                               placeholder="email@example.com"
+                               required>
+                        <div class="input-highlight"></div>
+                        <i class="fas fa-envelope input-icon"></i>
+                    </div>
+                </div>
+                
+                <div class="input-group-custom">
+                    <label><i class="fas fa-phone"></i> Telefon belgi</label>
+                    <div class="input-wrapper">
+                        <input type="tel" 
+                               name="telefon" 
+                               id="id_telefon"
+                               placeholder="+993 XX XXXXXX"
+                               required>
+                        <div class="input-highlight"></div>
+                        <i class="fas fa-phone input-icon"></i>
+                    </div>
+                </div>
+                
+                <div class="two-columns">
+                    <div class="input-group-custom">
+                        <label><i class="fas fa-lock"></i> Parol</label>
+                        <div class="input-wrapper">
+                            <input type="password" 
+                                   name="password1" 
+                                   id="id_password1"
+                                   placeholder="Parol ýazyň"
+                                   required>
+                            <i class="fas fa-eye password-toggle" data-target="id_password1"></i>
+                            <div class="input-highlight"></div>
+                        </div>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="password-strength-bar"></div>
+                        </div>
+                        <small class="small-hint">8 simwoldan uzyn bolmaly</small>
+                    </div>
+                    
+                    <div class="input-group-custom">
+                        <label><i class="fas fa-lock"></i> Paroly tassykla</label>
+                        <div class="input-wrapper">
+                            <input type="password" 
+                                   name="password2" 
+                                   id="id_password2"
+                                   placeholder="Paroly gaýtadan ýazyň"
+                                   required>
+                            <i class="fas fa-eye password-toggle" data-target="id_password2"></i>
+                            <div class="input-highlight"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-register" id="registerBtn">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Registrasiýa</span>
+                </button>
+            </form>
+            
+            <div class="login-section">
+                <p>
+                    Hasabyňyz bar my? 
+                    <a href="{% url 'login' %}" class="login-link">
+                        Giriş <i class="fas fa-arrow-right"></i>
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Paroly görkezmek / gizlemek - ähli parol meýdançalary üçin
+    document.querySelectorAll('.password-toggle').forEach(toggle => {
+        toggle.addEventListener('click', function() {
+            const targetId = this.getAttribute('data-target');
+            const passwordInput = document.getElementById(targetId);
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+            this.style.transform = 'translateY(-50%) scale(1.1)';
+            setTimeout(() => {
+                this.style.transform = 'translateY(-50%) scale(1)';
+            }, 200);
+        });
+    });
+    
+    // Parol güýjüni barlamak
+    const passwordInput = document.getElementById('id_password1');
+    const strengthBar = document.querySelector('.password-strength-bar');
+    
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            
+            if (password.length >= 8) strength += 25;
+            if (password.match(/[a-z]/)) strength += 25;
+            if (password.match(/[A-Z]/)) strength += 25;
+            if (password.match(/[0-9]/)) strength += 25;
+            
+            strengthBar.style.width = strength + '%';
+            
+            if (strength < 25) {
+                strengthBar.style.background = '#dc3545';
+            } else if (strength < 50) {
+                strengthBar.style.background = '#ffc107';
+            } else if (strength < 75) {
+                strengthBar.style.background = '#17a2b8';
+            } else {
+                strengthBar.style.background = '#28a745';
+            }
+        });
+    }
+    
+    // Form iberilende loading animasiýasy
+    const registerForm = document.getElementById('registerForm');
+    const registerBtn = document.getElementById('registerBtn');
+    
+    registerForm.addEventListener('submit', function(e) {
+        registerBtn.classList.add('loading');
+        const icon = registerBtn.querySelector('i');
+        icon.className = 'fas fa-spinner';
+        registerBtn.querySelector('span').textContent = 'Registrasiýa edilýär...';
+    });
+    
+    // Inputlara animasiýa
+    const inputs = document.querySelectorAll('.input-wrapper input');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'translateX(5px)';
+        });
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'translateX(0)';
+        });
+    });
+    
+    // Mouse hereketi bilen gradient effekti
+    const card = document.querySelector('.register-card');
+    card.addEventListener('mousemove', function(e) {
+        const rect = this.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        this.style.transform = `perspective(1000px) rotateX(${(y - rect.height/2) / 50}deg) rotateY(${(x - rect.width/2) / 50}deg)`;
+    });
+    
+    card.addEventListener('mouseleave', function() {
+        this.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+    });
+    
+    // Kamera effekti - myş hereketi bilen arkaplan hereketi
+    const wrapper = document.querySelector('.register-wrapper');
+    wrapper.addEventListener('mousemove', function(e) {
+        const x = (e.clientX / window.innerWidth) * 20;
+        const y = (e.clientY / window.innerHeight) * 20;
+        const shapes = document.querySelectorAll('.big-shape');
+        shapes.forEach((shape, index) => {
+            shape.style.transform = `translate(${x * (index + 1) * 0.5}px, ${y * (index + 1) * 0.5}px)`;
+        });
+    });
+    
+    // Parollar deň gelýändigini barlamak (goşmaça funksiýa)
+    const password2 = document.getElementById('id_password2');
+    if (password2) {
+        password2.addEventListener('blur', function() {
+            const p1 = document.getElementById('id_password1').value;
+            const p2 = this.value;
+            
+            if (p1 !== p2 && p2.length > 0) {
+                this.style.borderColor = '#dc3545';
+                // Error mesajyny goşmak isleseňiz
+            } else {
+                this.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+            }
+        });
+    }
+</script>
+{% endblock %}

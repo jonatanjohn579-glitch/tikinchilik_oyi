@@ -1,0 +1,721 @@
+{% extends 'base.html' %}
+
+{% block title %}Giriş | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    /* Login sahypasy üçin goşmaça stiller */
+    .login-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    }
+    
+    /* Animasiýa fon üçin gradient hereketi */
+    .animated-bg {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2, #f093fb, #4facfe);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        opacity: 0.15;
+        z-index: 0;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Uly geometrik şekiller */
+    .big-shape {
+        position: absolute;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+        border-radius: 50%;
+        filter: blur(40px);
+        pointer-events: none;
+        z-index: 0;
+        animation: floatBig 25s infinite ease-in-out;
+    }
+    
+    @keyframes floatBig {
+        0%, 100% {
+            transform: translate(0, 0) scale(1);
+        }
+        33% {
+            transform: translate(100px, -100px) scale(1.1);
+        }
+        66% {
+            transform: translate(-50px, 150px) scale(0.9);
+        }
+    }
+    
+    /* Uly aýlanalar */
+    .giant-circle {
+        position: absolute;
+        border: 3px solid rgba(102, 126, 234, 0.2);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        animation: rotateGiant 30s linear infinite;
+    }
+    
+    @keyframes rotateGiant {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    
+    /* Uly üçburçluklar */
+    .big-triangle {
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-left: 150px solid transparent;
+        border-right: 150px solid transparent;
+        border-bottom: 260px solid rgba(102, 126, 234, 0.1);
+        pointer-events: none;
+        z-index: 0;
+        animation: floatTriangle 20s infinite ease-in-out;
+    }
+    
+    @keyframes floatTriangle {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        50% {
+            transform: translateY(-100px) rotate(10deg);
+        }
+    }
+    
+    /* Uly bulutlar */
+    .giant-cloud {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 200px;
+        filter: blur(50px);
+        pointer-events: none;
+        z-index: 0;
+        animation: cloudMove 40s infinite linear;
+    }
+    
+    @keyframes cloudMove {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX(100%);
+        }
+    }
+    
+    /* Uly çyzykly şekiller */
+    .big-wave {
+        position: absolute;
+        width: 200%;
+        height: 300px;
+        background: repeating-linear-gradient(90deg, 
+            transparent, 
+            transparent 50px, 
+            rgba(102, 126, 234, 0.1) 50px, 
+            rgba(118, 75, 162, 0.1) 100px);
+        transform: rotate(-10deg);
+        pointer-events: none;
+        z-index: 0;
+        animation: waveMove 15s infinite linear;
+    }
+    
+    @keyframes waveMove {
+        from {
+            transform: rotate(-10deg) translateX(-50%);
+        }
+        to {
+            transform: rotate(-10deg) translateX(0%);
+        }
+    }
+    
+    /* Login kartoçkasy */
+    .login-card {
+        background: rgba(20, 18, 35, 0.95);
+        backdrop-filter: blur(25px);
+        border-radius: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+        max-width: 480px;
+        width: 100%;
+        margin: 20px;
+        animation: cardAppear 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    @keyframes cardAppear {
+        from {
+            opacity: 0;
+            transform: scale(0.8) rotate(-5deg);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+    }
+    
+    /* Kartoçka daşynda ýalpyldawuk çyzyk */
+    .login-card::before,
+    .login-card::after {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(135deg, #667eea, #764ba2, #f093fb, #4facfe);
+        border-radius: 40px;
+        z-index: -2;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+    
+    .login-card::after {
+        filter: blur(20px);
+    }
+    
+    .login-card:hover::before,
+    .login-card:hover::after {
+        opacity: 0.6;
+    }
+    
+    /* Header bölegi */
+    .login-header {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+        padding: 45px 35px 35px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .logo-wrapper {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 20px;
+    }
+    
+    .login-icon {
+        width: 90px;
+        height: 90px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        animation: iconPulse 2s infinite;
+        box-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+    }
+    
+    @keyframes iconPulse {
+        0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
+        }
+        50% {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(102, 126, 234, 0.8);
+        }
+    }
+    
+    .login-icon i {
+        font-size: 3rem;
+        color: white;
+    }
+    
+    /* Döneýän halkalar */
+    .ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 120px;
+        height: 120px;
+        border: 2px solid rgba(102, 126, 234, 0.3);
+        border-radius: 50%;
+        animation: rotateRing 8s linear infinite;
+    }
+    
+    .ring:nth-child(2) {
+        width: 140px;
+        height: 140px;
+        animation: rotateRing 10s linear infinite reverse;
+        border-color: rgba(118, 75, 162, 0.3);
+    }
+    
+    @keyframes rotateRing {
+        from {
+            transform: translate(-50%, -50%) rotate(0deg);
+        }
+        to {
+            transform: translate(-50%, -50%) rotate(360deg);
+        }
+    }
+    
+    .login-header h3 {
+        color: white;
+        font-weight: 700;
+        font-size: 1.8rem;
+        margin: 20px 0 5px;
+        letter-spacing: -0.5px;
+    }
+    
+    .login-header p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+    
+    /* Form bölegi */
+    .login-body {
+        padding: 40px 35px 45px;
+    }
+    
+    /* Input stilleri */
+    .input-group-custom {
+        margin-bottom: 25px;
+        position: relative;
+    }
+    
+    .input-group-custom label {
+        display: block;
+        margin-bottom: 10px;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 500;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    
+    .input-group-custom label i {
+        margin-right: 8px;
+        color: #667eea;
+    }
+    
+    .input-wrapper {
+        position: relative;
+    }
+    
+    .input-wrapper input {
+        width: 100%;
+        padding: 14px 45px 14px 18px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+    
+    .input-wrapper input:focus {
+        border-color: #667eea;
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+    }
+    
+    .input-wrapper input::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .input-highlight {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        transition: width 0.3s ease;
+    }
+    
+    .input-wrapper input:focus ~ .input-highlight {
+        width: 100%;
+    }
+    
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.5);
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+    
+    .password-toggle:hover {
+        color: #667eea;
+        transform: translateY(-50%) scale(1.1);
+    }
+    
+    .login-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        font-size: 0.85rem;
+    }
+    
+    .checkbox-label {
+        color: rgba(255, 255, 255, 0.7);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .checkbox-label input {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        accent-color: #667eea;
+    }
+    
+    .forgot-link {
+        color: #667eea;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .forgot-link:hover {
+        color: #764ba2;
+    }
+    
+    .btn-login {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 25px;
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 25px;
+    }
+    
+    .btn-login::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s ease;
+    }
+    
+    .btn-login:hover::before {
+        left: 100%;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-login:active {
+        transform: translateY(0);
+    }
+    
+    .btn-login i {
+        margin-right: 10px;
+    }
+    
+    .register-section {
+        text-align: center;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .register-section p {
+        color: rgba(255, 255, 255, 0.6);
+        margin: 0;
+    }
+    
+    .register-link {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .register-link:hover {
+        color: #764ba2;
+        transform: translateX(5px);
+    }
+    
+    .error-message {
+        background: rgba(220, 53, 69, 0.15);
+        border: 1px solid rgba(220, 53, 69, 0.5);
+        border-radius: 15px;
+        padding: 12px 18px;
+        margin-bottom: 25px;
+        color: #ff6b6b;
+        font-size: 0.85rem;
+        animation: shakeError 0.5s ease;
+        backdrop-filter: blur(5px);
+    }
+    
+    @keyframes shakeError {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+    
+    .btn-login.loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+    
+    .btn-login.loading i {
+        animation: spinLoading 1s linear infinite;
+    }
+    
+    @keyframes spinLoading {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    @media (max-width: 576px) {
+        .login-card {
+            margin: 15px;
+        }
+        
+        .login-header {
+            padding: 35px 25px;
+        }
+        
+        .login-body {
+            padding: 30px 25px;
+        }
+        
+        .login-icon {
+            width: 70px;
+            height: 70px;
+        }
+        
+        .login-icon i {
+            font-size: 2rem;
+        }
+        
+        .login-header h3 {
+            font-size: 1.5rem;
+        }
+    }
+    
+    input:-webkit-autofill,
+    input:-webkit-autofill:focus {
+        -webkit-text-fill-color: white;
+        -webkit-box-shadow: 0 0 0px 1000px rgba(20, 18, 35, 0.95) inset;
+        transition: background-color 5000s ease-in-out 0s;
+    }
+</style>
+
+<div class="login-wrapper">
+    <!-- Animasiýa fon -->
+    <div class="animated-bg"></div>
+    
+    <!-- Uly geometrik şekiller -->
+    <div class="big-shape" style="width: 500px; height: 500px; top: -150px; left: -150px; animation-duration: 20s;"></div>
+    <div class="big-shape" style="width: 700px; height: 700px; bottom: -200px; right: -200px; animation-duration: 25s; animation-delay: 2s;"></div>
+    <div class="big-shape" style="width: 400px; height: 400px; top: 50%; left: 50%; transform: translate(-50%, -50%); animation-duration: 30s;"></div>
+    
+    <!-- Uly aýlanalar -->
+    <div class="giant-circle" style="width: 800px; height: 800px; top: -200px; left: -200px;"></div>
+    <div class="giant-circle" style="width: 600px; height: 600px; bottom: -100px; right: -100px; animation-direction: reverse;"></div>
+    <div class="giant-circle" style="width: 1000px; height: 1000px; top: 20%; left: 30%; animation-duration: 40s;"></div>
+    
+    <!-- Uly üçburçluklar -->
+    <div class="big-triangle" style="top: 10%; right: 5%; animation-duration: 18s;"></div>
+    <div class="big-triangle" style="bottom: 5%; left: 5%; transform: rotate(180deg); animation-duration: 22s;"></div>
+    <div class="big-triangle" style="top: 60%; left: 80%; transform: rotate(60deg); animation-duration: 25s;"></div>
+    
+    <!-- Uly bulutlar -->
+    <div class="giant-cloud" style="width: 400px; height: 200px; top: 20%; left: -200px; animation-duration: 35s;"></div>
+    <div class="giant-cloud" style="width: 500px; height: 250px; bottom: 10%; right: -250px; animation-duration: 45s; animation-direction: reverse;"></div>
+    
+    <!-- Uly tolkunlar -->
+    <div class="big-wave" style="top: 0; opacity: 0.3;"></div>
+    <div class="big-wave" style="bottom: 0; transform: rotate(10deg); opacity: 0.2;"></div>
+    
+    <!-- Login Kartoçkasy -->
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo-wrapper">
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="login-icon">
+                    <i class="fas fa-tshirt"></i>
+                </div>
+            </div>
+            <h3>Hoş Geldiňiz!</h3>
+            <p>Ulgama giriş ediň we işiňize başlaň</p>
+        </div>
+        
+        <div class="login-body">
+            <!-- Ýalňyşlyk bildirişi -->
+            {% if form.errors %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Ulanyjy ady ýa-da parol ýalňyş. Gaýtadan synanyşyň.
+            </div>
+            {% endif %}
+            
+            <form method="post" id="loginForm">
+                {% csrf_token %}
+                
+                <div class="input-group-custom">
+                    <label>
+                        <i class="fas fa-user"></i>
+                        Ulanyjy ady
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="text" 
+                               name="username" 
+                               placeholder="Ulanyjy adyňyzy ýazyň"
+                               required
+                               autocomplete="off">
+                        <div class="input-highlight"></div>
+                    </div>
+                </div>
+                
+                <div class="input-group-custom">
+                    <label>
+                        <i class="fas fa-lock"></i>
+                        Parol
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="password" 
+                               name="password" 
+                               id="password"
+                               placeholder="Parolyňyzy ýazyň"
+                               required>
+                        <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+                        <div class="input-highlight"></div>
+                    </div>
+                </div>
+                
+                <div class="login-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember">
+                        <span>Meni ýatda sakla</span>
+                    </label>
+                    <a href="#" class="forgot-link">
+                        <i class="fas fa-key"></i> Paroly unutdyňyzmy?
+                    </a>
+                </div>
+                
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <i class="fas fa-arrow-right-to-bracket"></i>
+                    <span>Ulgama Giriş</span>
+                </button>
+            </form>
+            
+            <div class="register-section">
+                <p>
+                    Hasabyňyz ýokmy? 
+                    <a href="{% url 'register' %}" class="register-link">
+                        Registrasiýa <i class="fas fa-arrow-right"></i>
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Paroly görkezmek / gizlemek
+    const togglePassword = document.getElementById('togglePassword');
+    const password = document.getElementById('password');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        this.classList.toggle('fa-eye');
+        this.classList.toggle('fa-eye-slash');
+        this.style.transform = 'translateY(-50%) scale(1.1)';
+        setTimeout(() => {
+            this.style.transform = 'translateY(-50%) scale(1)';
+        }, 200);
+    });
+    
+    // Form iberilende loading animasiýasy
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    
+    loginForm.addEventListener('submit', function(e) {
+        loginBtn.classList.add('loading');
+        const icon = loginBtn.querySelector('i');
+        icon.className = 'fas fa-spinner';
+        loginBtn.querySelector('span').textContent = 'Girilýär...';
+    });
+    
+    // Inputlara animasiýa
+    const inputs = document.querySelectorAll('.input-wrapper input');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'translateX(5px)';
+        });
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'translateX(0)';
+        });
+    });
+    
+    // Enter bilen giriş
+    document.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            const activeElement = document.activeElement;
+            if (activeElement.tagName === 'INPUT') {
+                e.preventDefault();
+                loginForm.dispatchEvent(new Event('submit'));
+            }
+        }
+    });
+    
+    // Mouse hereketi bilen gradient effekti
+    const card = document.querySelector('.login-card');
+    card.addEventListener('mousemove', function(e) {
+        const rect = this.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        this.style.transform = `perspective(1000px) rotateX(${(y - rect.height/2) / 50}deg) rotateY(${(x - rect.width/2) / 50}deg)`;
+    });
+    
+    card.addEventListener('mouseleave', function() {
+        this.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+    });
+    
+    // Kamera effekti - myş hereketi bilen arkaplan hereketi
+    const wrapper = document.querySelector('.login-wrapper');
+    wrapper.addEventListener('mousemove', function(e) {
+        const x = (e.clientX / window.innerWidth) * 20;
+        const y = (e.clientY / window.innerHeight) * 20;
+        const shapes = document.querySelectorAll('.big-shape');
+        shapes.forEach((shape, index) => {
+            shape.style.transform = `translate(${x * (index + 1) * 0.5}px, ${y * (index + 1) * 0.5}px)`;
+        });
+    });
+</script>
+{% endblock %}

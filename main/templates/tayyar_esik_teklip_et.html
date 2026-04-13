@@ -1,0 +1,105 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Eşik Teklip Et | Tikinçi{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-gift me-2"></i>
+                        Eşik Teklip Et: {{ esik.ady }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Eşik maglumatlary -->
+                    <div class="alert alert-info">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Eşik ady:</strong> {{ esik.ady }}<br>
+                                <strong>Bahasy:</strong> {{ esik.bahasy }} TMT<br>
+                                <strong>Ölçegi:</strong> {{ esik.olcegi }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Reňki:</strong> {{ esik.rengi }}<br>
+                                <strong>Mukdary:</strong> {{ esik.mukdary }} sany<br>
+                                <strong>Galdy:</strong> {{ esik.mukdary }} sany
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-user me-1"></i> Müşderi saýlaň
+                            </label>
+                            <select name="musteri" class="form-select" required>
+                                <option value="">-- Müşderi saýlaň --</option>
+                                {% for musteri in musteriler %}
+                                <option value="{{ musteri.id }}">
+                                    {{ musteri.ady }} {{ musteri.familiyasy }} - {{ musteri.telefon }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-comment me-1"></i> Goşmaça habar (isleýän bolsaňyz)
+                            </label>
+                            <textarea name="habar" class="form-control" rows="3" 
+                                placeholder="Mysal: Bu eşik indiki hepde gelýär..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-paper-plane me-1"></i> Teklip iber
+                            </button>
+                            <a href="{% url 'tayyar_esik_detail' esik.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Yzyna
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Öňki teklpler -->
+            {% if garasylyan_teklpler %}
+            <div class="card mt-4 shadow-sm">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>
+                        Garaşylýan teklpler ({{ garasylyan_teklpler.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for teklip in garasylyan_teklpler %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ teklip.musteri.ady }} {{ teklip.musteri.familiyasy }}</strong>
+                                    <small class="text-muted d-block">
+                                        {{ teklip.doredilen_sene|date:"d.m.Y H:i" }}
+                                    </small>
+                                </div>
+                                <span class="badge bg-warning">Garaşylýar</span>
+                            </div>
+                            {% if teklip.habar %}
+                            <p class="mt-2 mb-0 small">{{ teklip.habar }}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

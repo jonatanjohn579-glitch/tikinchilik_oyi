@@ -1,0 +1,554 @@
+<!-- templates/indiki_tikmeli_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}Eşik Maglumatlary | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    /* Base.html-däki stiller bilen çaknyşmazlyk üçin düzedişler */
+    .container.mt-4 {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+    
+    /* Sahypa stilleri - base.html bilen sazlaşykly */
+    .detail-wrapper {
+        position: relative;
+        z-index: 1;
+        padding: 20px 0 40px;
+        min-height: 70vh;
+    }
+    
+    /* Premium gradient fon - diňe bu sahypa üçin */
+    .animated-bg-detail {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        z-index: -2;
+    }
+    
+    .animated-bg-detail::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9d8fd 50%, #fef3c7 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        opacity: 0.9;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Sahypa başlygy */
+    .page-header {
+        margin-bottom: 30px;
+        animation: slideDown 0.6s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .page-header h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1a1a2e, #2d3748);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    
+    .page-header p {
+        color: #6c757d;
+        margin: 8px 0 0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .page-header p i {
+        color: #667eea;
+    }
+    
+    /* Kartoçka - açyk we glassmorphism */
+    .detail-card {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(20px);
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .detail-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Kartoçka header - gradient */
+    .detail-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 25px 30px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .detail-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.15), transparent 70%);
+        animation: rotateSlow 20s linear infinite;
+    }
+    
+    @keyframes rotateSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .detail-header h4 {
+        color: white;
+        font-weight: 700;
+        font-size: 1.3rem;
+        margin: 0;
+        letter-spacing: -0.3px;
+    }
+    
+    .detail-header h4 i {
+        margin-right: 10px;
+    }
+    
+    /* Yzyna dolan düwmesi */
+    .btn-back {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        border-radius: 12px;
+        padding: 8px 18px;
+        color: white;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateX(-3px);
+        color: white;
+    }
+    
+    /* Maglumat tablisasy */
+    .info-table {
+        width: 100%;
+        margin: 0;
+    }
+    
+    .info-table tr {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .info-table tr:last-child {
+        border-bottom: none;
+    }
+    
+    .info-table th {
+        width: 35%;
+        padding: 18px 25px;
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 0.3px;
+        background: transparent;
+    }
+    
+    .info-table td {
+        padding: 18px 25px;
+        color: #2d3748;
+        font-size: 0.95rem;
+        font-weight: 500;
+        background: transparent;
+    }
+    
+    .info-table th i {
+        width: 28px;
+        color: #667eea;
+        transition: transform 0.2s ease;
+    }
+    
+    .info-table tr:hover th i {
+        transform: translateX(3px);
+    }
+    
+    /* Badge stilleri */
+    .badge-status {
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .badge-warning {
+        background: linear-gradient(135deg, #fff3e0, #ffe4cc);
+        color: #ed8936;
+        border: 1px solid rgba(237, 137, 54, 0.2);
+    }
+    
+    .badge-success {
+        background: linear-gradient(135deg, #e6f7e6, #d1f2d1);
+        color: #38a169;
+        border: 1px solid rgba(56, 161, 105, 0.2);
+    }
+    
+    .badge-info {
+        background: linear-gradient(135deg, #e3f2fd, #d1ecf9);
+        color: #3182ce;
+        border: 1px solid rgba(49, 130, 206, 0.2);
+    }
+    
+    /* Baha düwmesi */
+    .btn-price {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border: none;
+        border-radius: 12px;
+        padding: 8px 18px;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 12px;
+        box-shadow: 0 4px 10px rgba(40, 167, 69, 0.2);
+    }
+    
+    .btn-price:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+        color: white;
+    }
+    
+    /* Bellik bölegi */
+    .note-section {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+        border-radius: 20px;
+        padding: 20px 25px;
+        margin: 0 25px 25px 25px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .note-section i {
+        color: #667eea;
+        margin-right: 10px;
+        font-size: 1.1rem;
+    }
+    
+    .note-section strong {
+        color: #2d3748;
+        font-size: 0.85rem;
+        display: block;
+        margin-bottom: 8px;
+    }
+    
+    .note-section p {
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin: 0;
+        line-height: 1.5;
+    }
+    
+    /* Hereket düwmeleri */
+    .action-buttons {
+        padding: 25px;
+        background: #f8f9fa;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+    }
+    
+    .btn-edit {
+        background: linear-gradient(135deg, #ffc107, #ff9800);
+        border: none;
+        border-radius: 14px;
+        padding: 10px 24px;
+        color: white;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-edit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(255, 193, 7, 0.3);
+        color: white;
+    }
+    
+    .btn-delete {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        border: none;
+        border-radius: 14px;
+        padding: 10px 24px;
+        color: white;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(220, 53, 69, 0.3);
+        color: white;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .detail-wrapper {
+            padding: 15px 0 30px;
+        }
+        
+        .page-header h2 {
+            font-size: 1.3rem;
+        }
+        
+        .detail-header {
+            padding: 18px 20px;
+        }
+        
+        .detail-header h4 {
+            font-size: 1.1rem;
+        }
+        
+        .info-table th,
+        .info-table td {
+            padding: 12px 16px;
+            font-size: 0.85rem;
+        }
+        
+        .btn-back {
+            padding: 5px 12px;
+            font-size: 0.75rem;
+        }
+        
+        .btn-price {
+            padding: 5px 12px;
+            font-size: 0.7rem;
+            margin-left: 8px;
+        }
+        
+        .note-section {
+            margin: 0 15px 20px 15px;
+            padding: 15px;
+        }
+        
+        .action-buttons {
+            padding: 18px;
+            flex-direction: column;
+        }
+        
+        .action-buttons a {
+            justify-content: center;
+        }
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+    }
+</style>
+
+<div class="detail-wrapper">
+    <!-- Animasiýa fon -->
+    <div class="animated-bg-detail"></div>
+    
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                
+                <!-- Sahypa başlygy -->
+                <div class="page-header">
+                    <h2>
+                        <i class="fas fa-tshirt me-2" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                        Eşik Maglumatlary
+                    </h2>
+                    <p>
+                        <i class="fas fa-info-circle me-1"></i>
+                        Tikmeli eşigiň doly maglumatlary
+                    </p>
+                </div>
+                
+                <div class="detail-card">
+                    <!-- Header -->
+                    <div class="detail-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h4>
+                            <i class="fas fa-scissors"></i>
+                            {{ esik.esik_ady }}
+                        </h4>
+                        <a href="{% url 'indiki_tikmeli_list' %}" class="btn-back">
+                            <i class="fas fa-arrow-left"></i>
+                            Sanawa dolan
+                        </a>
+                    </div>
+                    
+                    <!-- Maglumat tablisasy -->
+                    <table class="info-table">
+                        <tr>
+                            <th><i class="fas fa-user me-2"></i> Müşderi:</th>
+                            <td><strong>{{ esik.musteri.ady }} {{ esik.musteri.familiyasy }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-tag me-2"></i> Eşigiň ady:</th>
+                            <td><span class="badge-status badge-info">{{ esik.esik_ady }}</span></td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-ruler me-2"></i> Ölçegi:</th>
+                            <td>{{ esik.olcegi|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-palette me-2"></i> Reňki:</th>
+                            <td>{{ esik.rengi|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-fabric me-2"></i> Matanyň görnüşi:</th>
+                            <td>{{ esik.mata_gornushi|default:"-" }}</td>
+                        <tr>
+                        <tr>
+                            <th><i class="fas fa-boxes me-2"></i> Mukdary:</th>
+                            <td><strong class="text-primary">{{ esik.mukdary }} sany</strong></td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-money-bill-wave me-2"></i> Bahasy:</th>
+                            <td>
+                                {% if esik.bahasy > 0 %}
+                                    <span class="badge-status badge-success">
+                                        <i class="fas fa-check-circle"></i> {{ esik.bahasy }} TMT
+                                    </span>
+                                {% else %}
+                                    <span class="badge-status badge-warning">
+                                        <i class="fas fa-clock"></i> Baha bellenilmedik
+                                    </span>
+                                    <a href="{% url 'indiki_tikmeli_baha_belle' esik.pk %}" class="btn-price">
+                                        <i class="fas fa-tag"></i> Baha belle
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-calendar-alt me-2"></i> Goşulan senesi:</th>
+                            <td>{{ esik.doredilen_sene|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                    </table>
+                    
+                    <!-- Bellik bölegi -->
+                    {% if esik.bellik %}
+                    <div class="note-section">
+                        <i class="fas fa-sticky-note"></i>
+                        <strong>Goşmaça bellik:</strong>
+                        <p>{{ esik.bellik|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Hereket düwmeleri -->
+                    <div class="action-buttons">
+                        <a href="{% url 'indiki_tikmeli_edit' esik.pk %}" class="btn-edit">
+                            <i class="fas fa-edit"></i>
+                            Üýtgetmek
+                        </a>
+                        <a href="{% url 'indiki_tikmeli_delete' esik.pk %}" class="btn-delete" onclick="return confirm('Bu eşigi pozmak isleýärsiňizmi?')">
+                            <i class="fas fa-trash-alt"></i>
+                            Pozmak
+                        </a>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tablisa setirlerine animasiýa
+    document.querySelectorAll('.info-table tr').forEach((row, index) => {
+        row.style.opacity = '0';
+        row.style.animation = `fadeInUp 0.4s ease-out ${index * 0.05}s forwards`;
+    });
+    
+    // Animasiýa stilini goş
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    console.log('👕 Indiki tikmeli eşik detail sahypasy - Tikinçi programmasy');
+</script>
+{% endblock %}

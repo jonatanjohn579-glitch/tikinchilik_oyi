@@ -1,0 +1,441 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Tikinçi Programmasy{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* ========== NAVIGASIÝA MENÝUSY ========== */
+        .navbar {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .navbar-brand {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a8c0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        
+        .navbar-brand i {
+            background: none;
+            -webkit-text-fill-color: #667eea;
+            margin-right: 8px;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+            border-radius: 12px;
+            padding: 8px 16px !important;
+        }
+        
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .nav-link.active {
+            color: white !important;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+        
+        .dropdown-menu {
+            background: rgba(26, 26, 46, 0.98);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            margin-top: 10px;
+        }
+        
+        .dropdown-item {
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            margin: 4px 8px;
+            padding: 8px 16px;
+        }
+        
+        .dropdown-item:hover {
+            background: rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        .dropdown-divider {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+        
+        .user-name {
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        /* Bildiriş badge */
+        .badge-notification {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            min-height: calc(100vh - 140px);
+            padding: 30px 0;
+        }
+        
+        /* ========== FOOTER ========== */
+        .footer {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 25px 0;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .footer p {
+            color: rgba(255, 255, 255, 0.6);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer a:hover {
+            color: #667eea;
+        }
+        
+        /* ========== UMUMY KLASSLAR ========== */
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 12px;
+            padding: 10px 24px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        
+        .card-custom {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .card-custom:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+        
+        /* Animasiýalar */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+            
+            .user-name {
+                display: none;
+            }
+            
+            .main-content {
+                padding: 20px 0;
+            }
+            
+            .footer {
+                padding: 20px 0;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- ========== NAVIGASIÝA MENÝUSY ========== -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="fas fa-tshirt"></i>
+                Tikinçi
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard' %}">
+                                <i class="fas fa-home me-1"></i> Baş sahypa
+                            </a>
+                        </li>
+                        
+                        <!-- Zakazlar -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'zakaz_list' %}">
+                                <i class="fas fa-shopping-cart me-1"></i> Zakazlar
+                            </a>
+                        </li>
+                        
+                        <!-- Taýýar eşikler -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'tayyar_esik_list' %}">
+                                <i class="fas fa-tshirt me-1"></i> Taýýar eşikler
+                            </a>
+                        </li>
+                        
+                        <!-- Admin üçin goşmaça menýular -->
+                        {% if user.is_staff %}
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="fas fa-cog me-1"></i> Dolandyryş
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <!-- <li>
+                                        <a class="dropdown-item" href="{% url 'indiki_tikmeli_list' %}">
+                                            <i class="fas fa-cut me-2"></i> Indiki tikmeli eşikler
+                                        </a>
+                                    </li> -->
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'musteri_list' %}">
+                                            <i class="fas fa-users me-2"></i> Müşderiler
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'tayyar_esik_create' %}">
+                                            <i class="fas fa-plus me-2"></i> Täze eşik goş
+                                        </a>
+                                    </li>
+                                  
+                                </ul>
+                            </li>
+                            
+                            <!-- Admin üçin "Maglumatlarym" görkezilmeýär -->
+                            
+                        {% else %}
+                            <!-- Adaty ulanyjy üçin -->
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'oz_maglumatlarym' %}">
+                                    <i class="fas fa-user me-1"></i> Maglumatlarym
+                                </a>
+                            </li>
+                           
+                        {% endif %}
+                        
+                        <!-- Ulanyjy dropdown -->
+                        <li class="nav-item dropdown ms-2">
+                            <a class="nav-link" href="#" data-bs-toggle="dropdown">
+                                <div class="user-info">
+                                    <div class="user-avatar">
+                                        {{ user.username|first|upper }}
+                                    </div>
+                                    <span class="user-name">{{ user.username }}</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                {% if not user.is_staff %}
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'oz_maglumatlarym' %}">
+                                        <i class="fas fa-id-card me-2"></i> Maglumatlarym
+                                    </a>
+                                </li>
+                               
+                                <li><hr class="dropdown-divider"></li>
+                                {% endif %}
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'logout' %}">
+                                        <i class="fas fa-sign-out-alt me-2"></i> Çykyş
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <!-- Girmändikler üçin -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">
+                                <i class="fas fa-sign-in-alt me-1"></i> Giriş
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'register' %}">
+                                <i class="fas fa-user-plus me-1"></i> Registrasiýa
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- ========== BILDIRIŞLER (MESSAGES) ========== -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- ========== ASYL MAZMUN ========== -->
+    <main class="main-content">
+        {% block content %}
+        <!-- Bu ýer şahypanyň mazmuny bilen çalşylar -->
+        {% endblock %}
+    </main>
+    
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p>&copy; 2024 Tikinçi Programmasy. Ähli hukuklar goralan.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <p>
+                        <a href="#"><i class="fab fa-instagram me-2"></i></a>
+                        <a href="#"><i class="fab fa-telegram me-2"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Umumy JavaScript -->
+    <script>
+        // Alertleri 3 sekuntdan soň öçür
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 3000);
+        
+        // Aktiw menýu belligi
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.nav-link').forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && href !== '#' && currentPath === href) {
+                link.classList.add('active');
+            }
+        });
+        
+        // Dropdownlary işlet
+        var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'));
+        dropdownElementList.map(function(dropdownToggleEl) {
+            return new bootstrap.Dropdown(dropdownToggleEl);
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

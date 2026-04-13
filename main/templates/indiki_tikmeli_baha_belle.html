@@ -1,0 +1,521 @@
+<!-- templates/indiki_tikmeli_baha_belle.html -->
+{% extends 'base.html' %}
+
+{% block title %}Bahalandyrma | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    /* Base.html-däki stiller bilen çaknyşmazlyk üçin goşmaça düzedişler */
+    .container.mt-4 {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+    
+    /* Sahypa stilleri - base.html bilen sazlaşykly */
+    .pricing-wrapper {
+        position: relative;
+        z-index: 1;
+        padding: 20px 0 40px;
+        min-height: 70vh;
+    }
+    
+    /* Premium gradient fon - diňe bu sahypa üçin */
+    .animated-bg-pricing {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        z-index: -2;
+    }
+    
+    .animated-bg-pricing::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9d8fd 50%, #fef3c7 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        opacity: 0.9;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Kartoçka - açyk we glassmorphism */
+    .pricing-card {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(20px);
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .pricing-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Kartoçka header */
+    .pricing-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 30px 25px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .pricing-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 70%);
+        animation: rotateSlow 20s linear infinite;
+    }
+    
+    @keyframes rotateSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .pricing-icon {
+        width: 75px;
+        height: 75px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+        backdrop-filter: blur(5px);
+    }
+    
+    .pricing-icon i {
+        font-size: 2rem;
+        color: white;
+    }
+    
+    .pricing-header h3 {
+        color: white;
+        font-weight: 700;
+        font-size: 1.6rem;
+        margin: 10px 0 5px;
+        letter-spacing: -0.5px;
+    }
+    
+    .pricing-header p {
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+    
+    /* Maglumat bölegi */
+    .info-section {
+        padding: 25px 30px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .info-section h5 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 20px;
+        letter-spacing: -0.3px;
+    }
+    
+    .info-section h5 i {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-right: 8px;
+    }
+    
+    /* Maglumat tablisasy */
+    .info-table {
+        width: 100%;
+    }
+    
+    .info-table tr {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    }
+    
+    .info-table tr:last-child {
+        border-bottom: none;
+    }
+    
+    .info-table th {
+        width: 35%;
+        padding: 12px 0;
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    
+    .info-table td {
+        padding: 12px 0;
+        color: #2d3748;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+    
+    .info-table td strong {
+        color: #667eea;
+    }
+    
+    .badge-info-light {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        color: #667eea;
+        display: inline-block;
+    }
+    
+    /* Form bölegi */
+    .form-section {
+        padding: 30px;
+    }
+    
+    .form-label-custom {
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #1a1a2e;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .form-label-custom i {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-right: 8px;
+    }
+    
+    .input-group-custom {
+        position: relative;
+        margin-bottom: 10px;
+    }
+    
+    .input-group-custom .input-prefix {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #667eea;
+        z-index: 5;
+        background: transparent;
+        pointer-events: none;
+    }
+    
+    .input-group-custom input {
+        width: 100%;
+        padding: 16px 20px 16px 45px;
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 20px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+    
+    .input-group-custom input:focus {
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    .input-group-custom input::placeholder {
+        color: #cbd5e0;
+        font-weight: 400;
+    }
+    
+    .form-hint {
+        font-size: 0.75rem;
+        color: #a0aec0;
+        margin-top: 8px;
+        margin-left: 5px;
+    }
+    
+    /* Düwmeler */
+    .btn-gradient {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 18px;
+        padding: 14px 20px;
+        font-weight: 700;
+        font-size: 1rem;
+        color: white;
+        width: 100%;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    .btn-outline-gradient {
+        background: transparent;
+        border: 2px solid #e9ecef;
+        border-radius: 18px;
+        padding: 12px 20px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #6c757d;
+        width: 100%;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        text-align: center;
+        display: inline-block;
+    }
+    
+    .btn-outline-gradient:hover {
+        border-color: #667eea;
+        color: #667eea;
+        transform: translateY(-2px);
+        background: rgba(102, 126, 234, 0.05);
+    }
+    
+    .btn-outline-gradient i {
+        margin-right: 8px;
+    }
+    
+    .button-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 10px;
+    }
+    
+    /* Bellik bölegi */
+    .note-section {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+        border-radius: 18px;
+        padding: 15px 20px;
+        margin-top: 20px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .note-section i {
+        color: #667eea;
+        margin-right: 10px;
+    }
+    
+    .note-section small {
+        color: #6c757d;
+        font-size: 0.8rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .pricing-wrapper {
+            padding: 15px 0 30px;
+        }
+        
+        .pricing-header {
+            padding: 25px 20px;
+        }
+        
+        .pricing-header h3 {
+            font-size: 1.3rem;
+        }
+        
+        .info-section {
+            padding: 20px;
+        }
+        
+        .form-section {
+            padding: 25px;
+        }
+        
+        .info-table th,
+        .info-table td {
+            font-size: 0.8rem;
+            padding: 10px 0;
+        }
+        
+        .pricing-icon {
+            width: 60px;
+            height: 60px;
+        }
+        
+        .pricing-icon i {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<div class="pricing-wrapper">
+    <!-- Animasiýa fon -->
+    <div class="animated-bg-pricing"></div>
+    
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                
+                <div class="pricing-card">
+                    <!-- Header -->
+                    <div class="pricing-header">
+                        <div class="pricing-icon">
+                            <i class="fas fa-tag"></i>
+                        </div>
+                        <h3>Bahalandyrma</h3>
+                        <p>Tikmeli eşige baha belleň</p>
+                    </div>
+                    
+                    <!-- Eşik maglumatlary -->
+                    <div class="info-section">
+                        <h5>
+                            <i class="fas fa-tshirt"></i>
+                            Eşik maglumatlary
+                        </h5>
+                        <table class="info-table">
+                            <tr>
+                                <th>Müşderi:</th>
+                                <td><strong>{{ esik.musteri.ady }} {{ esik.musteri.familiyasy }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Eşigiň ady:</th>
+                                <td><span class="badge-info-light">{{ esik.esik_ady }}</span></td>
+                            </tr>
+                            <tr>
+                                <th>Ölçegi:</th>
+                                <td>{{ esik.olcegi|default:"-" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Reňki:</th>
+                                <td>{{ esik.rengi|default:"-" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Matanyň görnüşi:</th>
+                                <td>{{ esik.mata_gornushi|default:"-" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Mukdary:</th>
+                                <td><strong class="text-primary">{{ esik.mukdary }} sany</strong></td>
+                            </tr>
+                            {% if esik.bellik %}
+                            <tr>
+                                <th>Bellik:</th>
+                                <td><em class="text-muted">{{ esik.bellik }}</em></td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                    
+                    <!-- Baha form -->
+                    <div class="form-section">
+                        <form method="post">
+                            {% csrf_token %}
+                            
+                            <label class="form-label-custom">
+                                <i class="fas fa-coins"></i>
+                                Bahasy (TMT)
+                            </label>
+                            <div class="input-group-custom">
+                                <span class="input-prefix">₼</span>
+                                <input 
+                                    type="number" 
+                                    step="0.01" 
+                                    id="bahasy" 
+                                    name="bahasy" 
+                                    value="{{ esik.bahasy|default:'' }}" 
+                                    placeholder="0.00"
+                                    required>
+                            </div>
+                            <div class="form-hint">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Mysal üçin: 450.00 ýa-da 1,250.50
+                            </div>
+                            
+                            <div class="note-section mt-4">
+                                <i class="fas fa-lightbulb"></i>
+                                <small>Baha belleyärkä, eşigiň kynçylyk derejesini, ulanylan materialy we wagty göz öňünde tutuň.</small>
+                            </div>
+                            
+                            <div class="button-group mt-4">
+                                <button type="submit" class="btn-gradient">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    Baha Belle we Tassyklan
+                                </button>
+                                <a href="{% url 'indiki_tikmeli_list' %}" class="btn-outline-gradient">
+                                    <i class="fas fa-arrow-left"></i>
+                                    Yzyna dolan
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Input fokus animasiýasy
+    const priceInput = document.getElementById('bahasy');
+    if (priceInput) {
+        priceInput.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'scale(1.01)';
+        });
+        priceInput.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'scale(1)';
+        });
+    }
+    
+    // Tablisanyň setirlerine animasiýa
+    document.querySelectorAll('.info-table tr').forEach((row, index) => {
+        row.style.opacity = '0';
+        row.style.animation = `fadeInUp 0.3s ease-out ${index * 0.05}s forwards`;
+    });
+    
+    // Animasiýa stilini goş
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    console.log('💰 Bahalandyrma sahypasy - Tikinçi programmasy');
+</script>
+{% endblock %}

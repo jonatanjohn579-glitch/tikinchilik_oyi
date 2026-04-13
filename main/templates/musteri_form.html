@@ -1,0 +1,600 @@
+<!-- templates/musteri_form.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+    
+    /* Sahypa stilleri */
+    .form-wrapper {
+        position: relative;
+        z-index: 1;
+        padding: 20px 0;
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+    }
+    
+    /* Premium gradient fon */
+    .animated-bg-form {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        z-index: -2;
+    }
+    
+    .animated-bg-form::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9d8fd 50%, #fef3c7 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        opacity: 0.9;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Dekoratiw şekiller */
+    .shape-1, .shape-2, .shape-3 {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: -1;
+        animation: floatShape 20s infinite ease-in-out;
+    }
+    
+    .shape-1 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.1));
+        top: -100px;
+        left: -100px;
+    }
+    
+    .shape-2 {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(240, 147, 251, 0.25), rgba(102, 126, 234, 0.1));
+        bottom: -150px;
+        right: -150px;
+        animation-delay: 3s;
+    }
+    
+    .shape-3 {
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(79, 172, 254, 0.25), rgba(0, 242, 254, 0.1));
+        top: 50%;
+        left: 20%;
+        animation-delay: 6s;
+    }
+    
+    @keyframes floatShape {
+        0%, 100% {
+            transform: translate(0, 0) scale(1);
+        }
+        33% {
+            transform: translate(50px, -50px) scale(1.1);
+        }
+        66% {
+            transform: translate(-30px, 30px) scale(0.95);
+        }
+    }
+    
+    /* Sahypa başlygy */
+    .page-header {
+        margin-bottom: 30px;
+        animation: slideDown 0.6s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .page-header h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1a1a2e, #2d3748);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    
+    .page-header p {
+        color: #6c757d;
+        margin: 8px 0 0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .page-header p i {
+        color: #667eea;
+    }
+    
+    /* Kartoçka */
+    .form-card {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(20px);
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .form-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Kartoçka header */
+    .form-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 22px 30px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .form-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.15), transparent 70%);
+        animation: rotateSlow 20s linear infinite;
+    }
+    
+    @keyframes rotateSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .form-header h4 {
+        color: white;
+        font-weight: 700;
+        font-size: 1.25rem;
+        margin: 0;
+        letter-spacing: -0.3px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .form-header h4 i {
+        font-size: 1.3rem;
+    }
+    
+    /* Form bölegi */
+    .form-body {
+        padding: 30px;
+    }
+    
+    /* Form grup stilleri */
+    .form-group-custom {
+        margin-bottom: 22px;
+    }
+    
+    .form-label-custom {
+        display: block;
+        margin-bottom: 8px;
+        color: #2d3748;
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 0.3px;
+    }
+    
+    .form-label-custom i {
+        color: #667eea;
+        margin-right: 8px;
+        width: 20px;
+    }
+    
+    .form-label-custom .required-star {
+        color: #dc3545;
+        margin-left: 4px;
+    }
+    
+    /* Input stilleri */
+    .form-control-custom {
+        width: 100%;
+        padding: 12px 16px;
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 16px;
+        font-size: 0.9rem;
+        color: #2d3748;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+    
+    .form-control-custom:focus {
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    select.form-control-custom {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        padding-right: 40px;
+    }
+    
+    textarea.form-control-custom {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    /* Error stilleri */
+    .form-error {
+        color: #dc3545;
+        font-size: 0.75rem;
+        margin-top: 6px;
+        margin-left: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .form-error i {
+        font-size: 0.7rem;
+    }
+    
+    .error-border {
+        border-color: #dc3545 !important;
+    }
+    
+    .error-border:focus {
+        box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.1) !important;
+    }
+    
+    /* Düwmeler */
+    .btn-submit {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border: none;
+        border-radius: 18px;
+        padding: 14px 20px;
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        width: 100%;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(40, 167, 69, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(40, 167, 69, 0.35);
+        color: white;
+    }
+    
+    .btn-cancel {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        border: none;
+        border-radius: 18px;
+        padding: 12px 20px;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        width: 100%;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-cancel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(108, 117, 125, 0.3);
+        color: white;
+    }
+    
+    .button-group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 10px;
+    }
+    
+    /* Iki sütünli form üçin */
+    .row-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-wrapper {
+            padding: 15px 0;
+        }
+        
+        .page-header h2 {
+            font-size: 1.3rem;
+        }
+        
+        .form-header {
+            padding: 18px 22px;
+        }
+        
+        .form-header h4 {
+            font-size: 1rem;
+        }
+        
+        .form-body {
+            padding: 22px;
+        }
+        
+        .row-form {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+        
+        .form-label-custom {
+            font-size: 0.8rem;
+        }
+        
+        .form-control-custom {
+            padding: 10px 14px;
+            font-size: 0.85rem;
+        }
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+    }
+</style>
+
+<div class="form-wrapper">
+    <!-- Animasiýa fon -->
+    <div class="animated-bg-form"></div>
+    
+    <!-- Dekoratiw şekiller -->
+    <div class="shape-1"></div>
+    <div class="shape-2"></div>
+    <div class="shape-3"></div>
+    
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                
+                <!-- Sahypa başlygy -->
+                <div class="page-header">
+                    <h2>
+                        <i class="fas fa-user-plus me-2" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                        {{ title }}
+                    </h2>
+                    <p>
+                        <i class="fas fa-users me-1"></i>
+                        Täze müşderi goşuň ýa-da bar bolany üýtgediň
+                    </p>
+                </div>
+                
+                <div class="form-card">
+                    <!-- Header -->
+                    <div class="form-header">
+                        <h4>
+                            <i class="fas fa-id-card"></i>
+                            {% if 'Täze' in title %}Täze müşderi goşmak{% else %}Müşderi maglumatlaryny üýtgetmek{% endif %}
+                        </h4>
+                    </div>
+                    
+                    <!-- Form -->
+                    <div class="form-body">
+                        <form method="post" id="musteriForm">
+                            {% csrf_token %}
+                            
+                            {% for field in form %}
+                            <div class="form-group-custom">
+                                <label for="{{ field.id_for_label }}" class="form-label-custom">
+                                    <i class="fas 
+                                        {% if 'ady' in field.name %}fa-user
+                                        {% elif 'familiya' in field.name %}fa-user-tag
+                                        {% elif 'telefon' in field.name %}fa-phone
+                                        {% elif 'adres' in field.name %}fa-map-marker-alt
+                                        {% elif 'email' in field.name %}fa-envelope
+                                        {% else %}fa-edit{% endif %}">
+                                    </i>
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="required-star">*</span>
+                                    {% endif %}
+                                </label>
+                                
+                                {{ field }}
+                                
+                                {% if field.help_text %}
+                                    <div class="form-help-text">
+                                        <i class="fas fa-info-circle"></i>
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
+                                
+                                {% if field.errors %}
+                                    <div class="form-error">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        {% for error in field.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                            
+                            <div class="button-group">
+                                <button type="submit" class="btn-submit" id="submitBtn">
+                                    <i class="fas fa-save"></i>
+                                    Ýatda sakla
+                                </button>
+                                <a href="{% url 'musteri_list' %}" class="btn-cancel">
+                                    <i class="fas fa-times"></i>
+                                    Yzyna dolan
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Form inputlaryna fokus animasiýasy
+    const inputs = document.querySelectorAll('.form-control-custom');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.style.transform = 'translateX(3px)';
+        });
+        input.addEventListener('blur', function() {
+            this.style.transform = 'translateX(0)';
+        });
+    });
+    
+    // Form iberilende loading animasiýasy
+    const form = document.getElementById('musteriForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (form && submitBtn) {
+        form.addEventListener('submit', function() {
+            submitBtn.classList.add('loading');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saklanýar...';
+            submitBtn.disabled = true;
+        });
+    }
+    
+    // Inputlara error görkeziji
+    const errorInputs = document.querySelectorAll('.error-border');
+    errorInputs.forEach(input => {
+        input.classList.add('error-border');
+    });
+    
+    // Tab bilen geçende efekt
+    document.querySelectorAll('input, select, textarea').forEach(elem => {
+        elem.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                this.style.backgroundColor = '#f0f4ff';
+                setTimeout(() => {
+                    this.style.backgroundColor = '';
+                }, 200);
+            }
+        });
+    });
+    
+    console.log('📝 Müşderi form sahypasy - Tikinçi programmasy');
+</script>
+
+<style>
+    /* Django form ulanyjy stilleri */
+    #musteriForm input, 
+    #musteriForm select, 
+    #musteriForm textarea {
+        width: 100%;
+        padding: 12px 16px;
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 16px;
+        font-size: 0.9rem;
+        color: #2d3748;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+    
+    #musteriForm input:focus, 
+    #musteriForm select:focus, 
+    #musteriForm textarea:focus {
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    /* Loading animasiýasy */
+    .btn-submit.loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+    
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .fa-spin {
+        animation: spin 1s linear infinite;
+    }
+    
+    /* Help text */
+    .form-help-text {
+        font-size: 0.7rem;
+        color: #a0aec0;
+        margin-top: 6px;
+        margin-left: 5px;
+    }
+    
+    .form-help-text i {
+        margin-right: 4px;
+    }
+</style>
+
+{% endblock %}

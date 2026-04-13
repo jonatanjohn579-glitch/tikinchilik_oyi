@@ -1,0 +1,702 @@
+<!-- templates/oz_maglumatlarym.html -->
+{% extends 'base.html' %}
+
+{% block title %}Maglumatlarym | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+    
+    /* Sahypa stilleri - baş sahypa bilen stildeş */
+    .profile-wrapper {
+        position: relative;
+        z-index: 1;
+        padding: 20px 0;
+    }
+    
+    /* Premium gradient fon */
+    .animated-bg-profile {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        z-index: -2;
+    }
+    
+    .animated-bg-profile::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9d8fd 50%, #fef3c7 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        opacity: 0.9;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Dekoratiw şekiller */
+    .shape-1, .shape-2, .shape-3, .shape-4 {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: -1;
+        animation: floatShape 20s infinite ease-in-out;
+    }
+    
+    .shape-1 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.1));
+        top: -100px;
+        left: -100px;
+    }
+    
+    .shape-2 {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(240, 147, 251, 0.25), rgba(102, 126, 234, 0.1));
+        bottom: -150px;
+        right: -150px;
+        animation-delay: 3s;
+    }
+    
+    .shape-3 {
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(79, 172, 254, 0.25), rgba(0, 242, 254, 0.1));
+        top: 40%;
+        left: 70%;
+        animation-delay: 6s;
+    }
+    
+    .shape-4 {
+        width: 350px;
+        height: 350px;
+        background: radial-gradient(circle, rgba(56, 239, 125, 0.2), rgba(17, 153, 142, 0.1));
+        bottom: 20%;
+        left: 10%;
+        animation-delay: 2s;
+    }
+    
+    @keyframes floatShape {
+        0%, 100% {
+            transform: translate(0, 0) scale(1);
+        }
+        33% {
+            transform: translate(50px, -50px) scale(1.1);
+        }
+        66% {
+            transform: translate(-30px, 30px) scale(0.95);
+        }
+    }
+    
+    /* Sahypa başlygy */
+    .page-header {
+        margin-bottom: 35px;
+        animation: slideDown 0.6s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .page-header h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1a1a2e, #2d3748);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    
+    .page-header p {
+        color: #6c757d;
+        margin: 8px 0 0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .page-header p i {
+        color: #667eea;
+    }
+    
+    /* Kartoçkalar - Açyk we arassa */
+    .card-light {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: fadeInUp 0.6s ease-out;
+        animation-fill-mode: both;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+    }
+    
+    .card-light:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Kartoçka headerleri */
+    .card-header-custom {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.08), rgba(118, 75, 162, 0.08));
+        padding: 20px 25px;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.15);
+    }
+    
+    .card-header-custom h5 {
+        color: #1a1a2e;
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.1rem;
+        letter-spacing: -0.3px;
+    }
+    
+    .card-header-custom h5 i {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-right: 10px;
+        font-size: 1.1rem;
+    }
+    
+    /* Maglumat tablisasy */
+    .info-table {
+        width: 100%;
+        margin: 0;
+    }
+    
+    .info-table tr {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .info-table tr:last-child {
+        border-bottom: none;
+    }
+    
+    .info-table th {
+        width: 40%;
+        padding: 16px 22px;
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 0.3px;
+        background: transparent;
+    }
+    
+    .info-table td {
+        padding: 16px 22px;
+        color: #2d3748;
+        font-size: 0.9rem;
+        font-weight: 500;
+        background: transparent;
+    }
+    
+    .info-table th i {
+        width: 28px;
+        color: #667eea;
+        transition: transform 0.2s ease;
+    }
+    
+    .info-table tr:hover th i {
+        transform: translateX(3px);
+    }
+    
+    /* Täze zakaz düwmesi */
+    .btn-new-order {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 14px;
+        padding: 8px 20px;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 10px rgba(102, 126, 234, 0.2);
+    }
+    
+    .btn-new-order:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        color: white;
+    }
+    
+    /* Tablisa stilleri */
+    .table-custom {
+        margin: 0;
+    }
+    
+    .table-custom thead th {
+        background: #f8f9fa;
+        color: #4a5568;
+        font-weight: 700;
+        padding: 14px 18px;
+        border: none;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .table-custom tbody td {
+        padding: 14px 18px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+        color: #2d3748;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .table-custom tbody tr {
+        transition: all 0.3s ease;
+    }
+    
+    .table-custom tbody tr:hover {
+        background: linear-gradient(90deg, rgba(102, 126, 234, 0.04), rgba(118, 75, 162, 0.04));
+    }
+    
+    /* Status badge - Premium */
+    .badge-status {
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.7rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .badge-warning {
+        background: linear-gradient(135deg, #fff3e0, #ffe4cc);
+        color: #ed8936;
+        border: 1px solid rgba(237, 137, 54, 0.2);
+    }
+    
+    .badge-info {
+        background: linear-gradient(135deg, #e3f2fd, #d1ecf9);
+        color: #3182ce;
+        border: 1px solid rgba(49, 130, 206, 0.2);
+    }
+    
+    .badge-success {
+        background: linear-gradient(135deg, #e6f7e6, #d1f2d1);
+        color: #38a169;
+        border: 1px solid rgba(56, 161, 105, 0.2);
+    }
+    
+    .badge-secondary {
+        background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+        color: #718096;
+        border: 1px solid rgba(113, 128, 150, 0.2);
+    }
+    
+    /* Gör düwmesi */
+    .btn-view {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 10px;
+        padding: 5px 14px;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        box-shadow: 0 2px 5px rgba(102, 126, 234, 0.2);
+    }
+    
+    .btn-view:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(102, 126, 234, 0.3);
+        color: white;
+    }
+    
+    /* Bahalar üçin */
+    .text-success {
+        color: #38a169 !important;
+        font-weight: 600;
+    }
+    
+    /* Boş ýagdaý */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 3.5rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 15px;
+    }
+    
+    .empty-state p {
+        color: #a0aec0;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin: 0;
+    }
+    
+    .empty-state a {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 10px;
+        display: inline-block;
+    }
+    
+    .empty-state a:hover {
+        opacity: 0.8;
+    }
+    
+    /* Animasiýa delayler */
+    .card-light:nth-child(1) { animation-delay: 0.05s; }
+    .card-light:nth-child(2) { animation-delay: 0.1s; }
+    .indiki-card { animation-delay: 0.15s; }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .profile-wrapper {
+            padding: 15px 0;
+        }
+        
+        .page-header h2 {
+            font-size: 1.4rem;
+        }
+        
+        .page-header p {
+            font-size: 0.8rem;
+        }
+        
+        .info-table th,
+        .info-table td {
+            padding: 12px 16px;
+            font-size: 0.8rem;
+        }
+        
+        .table-custom thead th,
+        .table-custom tbody td {
+            padding: 10px 12px;
+            font-size: 0.75rem;
+        }
+        
+        .card-header-custom {
+            padding: 15px 18px;
+        }
+        
+        .card-header-custom h5 {
+            font-size: 0.95rem;
+        }
+        
+        .btn-new-order {
+            padding: 5px 12px;
+            font-size: 0.7rem;
+        }
+        
+        .badge-status {
+            padding: 4px 10px;
+            font-size: 0.65rem;
+        }
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, #764ba2, #667eea);
+    }
+</style>
+
+<div class="profile-wrapper">
+    <!-- Animasiýa fon -->
+    <div class="animated-bg-profile"></div>
+    
+    <!-- Dekoratiw şekiller -->
+    <div class="shape-1"></div>
+    <div class="shape-2"></div>
+    <div class="shape-3"></div>
+    <div class="shape-4"></div>
+    
+    <!-- Sahypa başlygy -->
+    <div class="page-header">
+        <h2>
+            <i class="fas fa-user-circle me-2" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+            Maglumatlarym
+        </h2>
+        <p>
+            <i class="fas fa-id-card me-1"></i>
+            Şahsy maglumatlaryňyz we zakaz taryhyňyz
+        </p>
+    </div>
+    
+    <div class="row g-4">
+        <!-- Şahsy maglumatlar kartoçkasy -->
+        <div class="col-md-4">
+            <div class="card-light">
+                <div class="card-header-custom">
+                    <h5>
+                        <i class="fas fa-id-card"></i>
+                        Şahsy maglumatlar
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="info-table">
+                        <tr>
+                            <th><i class="fas fa-user me-2"></i> Ady:</th>
+                            <td>{{ musteri.ady|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-user-tag me-2"></i> Familiýasy:</th>
+                            <td>{{ musteri.familiyasy|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-phone me-2"></i> Telefon:</th>
+                            <td>{{ musteri.telefon|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-map-marker-alt me-2"></i> Adres:</th>
+                            <td>{{ musteri.adres|default:"Görkezilmedik" }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-signature me-2"></i> Ulanyjy ady:</th>
+                            <td>{{ user.username }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-envelope me-2"></i> Email:</th>
+                            <td>{{ user.email|default:"Görkezilmedik" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Zakazlar kartoçkasy -->
+        <div class="col-md-8">
+            <div class="card-light">
+                <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h5>
+                        <i class="fas fa-shopping-cart"></i>
+                        Meniň zakazlarym
+                    </h5>
+                    <a href="{% url 'zakaz_create' %}" class="btn-new-order">
+                        <i class="fas fa-plus"></i>
+                        Täze zakaz
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    {% if zakazlar %}
+                        <div class="table-responsive">
+                            <table class="table table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Eşigiň ady</th>
+                                        <th>Mukdary</th>
+                                        <th>Baha</th>
+                                        <th>Ýagdaý</th>
+                                        <th>Sene</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for zakaz in zakazlar %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>{{ zakaz.esik_ady|truncatechars:25 }}</td>
+                                        <td>{{ zakaz.mukdary }}</td>
+                                        <td>
+                                            {% if zakaz.umumy_baha > 0 %}
+                                                <span class="text-success">{{ zakaz.umumy_baha }} TMT</span>
+                                            {% else %}
+                                                <span class="badge-status badge-warning">
+                                                    <i class="fas fa-clock"></i> Baha ýok
+                                                </span>
+                                            {% endif %}
+                                         </td>
+                                        <td>
+                                            {% if zakaz.durum == 'garasylyar' %}
+                                                <span class="badge-status badge-warning">
+                                                    <i class="fas fa-hourglass-half"></i> Garaşylýar
+                                                </span>
+                                            {% elif zakaz.durum == 'islenyar' %}
+                                                <span class="badge-status badge-info">
+                                                    <i class="fas fa-cog fa-spin"></i> Işlenýär
+                                                </span>
+                                            {% elif zakaz.durum == 'tayyar' %}
+                                                <span class="badge-status badge-success">
+                                                    <i class="fas fa-check"></i> Taýýar
+                                                </span>
+                                            {% elif zakaz.durum == 'gowsurildi' %}
+                                                <span class="badge-status badge-secondary">
+                                                    <i class="fas fa-truck"></i> Gowşuryldy
+                                                </span>
+                                            {% endif %}
+                                         </td>
+                                        <td>{{ zakaz.doredilen_sene|date:"d.m.Y" }}</td>
+                                        <td>
+                                            <a href="{% url 'zakaz_detail' zakaz.pk %}" class="btn-view">
+                                                <i class="fas fa-eye"></i> Gör
+                                            </a>
+                                         </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-shopping-bag"></i>
+                            <p>Heniz zakazyňyz ýok</p>
+                            <a href="{% url 'zakaz_create' %}">Täze zakaz goş →</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Indiki tikmeli eşikler -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card-light indiki-card">
+                <div class="card-header-custom">
+                    <h5>
+                        <i class="fas fa-hourglass-half"></i>
+                        Indiki tikmeli eşiklerim
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if indiki_esikler %}
+                        <div class="table-responsive">
+                            <table class="table table-custom">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Eşigiň ady</th>
+                                        <th>Ölçegi</th>
+                                        <th>Reňki</th>
+                                        <th>Matanyň görnüşi</th>
+                                        <th>Mukdary</th>
+                                        <th>Baha</th>
+                                        <th>Sene</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for esik in indiki_esikler %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>{{ esik.esik_ady|truncatechars:25 }}</td>
+                                        <td>{{ esik.olcegi|default:"-" }}</td>
+                                        <td>{{ esik.rengi|default:"-" }}</td>
+                                        <td>{{ esik.mata_gornushi|default:"-" }}</td>
+                                        <td>{{ esik.mukdary }}</td>
+                                        <td>
+                                            {% if esik.bahasy > 0 %}
+                                                <span class="text-success">{{ esik.bahasy }} TMT</span>
+                                            {% else %}
+                                                <span class="badge-status badge-warning">
+                                                    <i class="fas fa-clock"></i> Baha ýok
+                                                </span>
+                                            {% endif %}
+                                         </td>
+                                        <td>{{ esik.doredilen_sene|date:"d.m.Y" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-tshirt"></i>
+                            <p>Heniz indiki tikmeli eşigiňiz ýok</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tablisa setirlerine animasiýa
+    document.querySelectorAll('.table-custom tbody tr').forEach((row, index) => {
+        row.style.opacity = '0';
+        row.style.animation = `fadeInUp 0.4s ease-out ${index * 0.05}s forwards`;
+    });
+    
+    // Animasiýa stilini goş
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Salamlaşma
+    console.log('👤 Maglumatlarym sahypasy - Tikinçi programmasy');
+</script>
+{% endblock %}

@@ -1,0 +1,526 @@
+<!-- templates/indiki_tikmeli_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Indiki Tikmeli Eşikler | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    /* Base.html-däki stiller bilen çaknyşmazlyk üçin düzedişler */
+    .container.mt-4 {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+    
+    /* Sahypa stilleri - base.html bilen sazlaşykly */
+    .list-wrapper {
+        position: relative;
+        z-index: 1;
+        padding: 20px 0 40px;
+        min-height: 70vh;
+    }
+    
+    /* Premium gradient fon - diňe bu sahypa üçin */
+    .animated-bg-list {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        z-index: -2;
+    }
+    
+    .animated-bg-list::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9d8fd 50%, #fef3c7 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        opacity: 0.9;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Sahypa başlygy */
+    .page-header {
+        margin-bottom: 35px;
+        animation: slideDown 0.6s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .page-header h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1a1a2e, #2d3748);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    
+    .page-header p {
+        color: #6c757d;
+        margin: 8px 0 0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .page-header p i {
+        color: #667eea;
+    }
+    
+    /* Täze eşik goş düwmesi */
+    .btn-new {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border: none;
+        border-radius: 16px;
+        padding: 10px 24px;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 8px 20px rgba(40, 167, 69, 0.25);
+    }
+    
+    .btn-new:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(40, 167, 69, 0.35);
+        color: white;
+    }
+    
+    /* Alert - bahasyz eşikler */
+    .alert-warning-custom {
+        background: linear-gradient(135deg, rgba(255, 243, 224, 0.95), rgba(255, 228, 204, 0.95));
+        backdrop-filter: blur(10px);
+        border-left: 5px solid #ed8936;
+        border-radius: 20px;
+        padding: 20px 25px;
+        margin-bottom: 30px;
+        animation: fadeInUp 0.5s ease-out;
+    }
+    
+    .alert-warning-custom h5 {
+        color: #ed8936;
+        font-weight: 700;
+        font-size: 1rem;
+        margin-bottom: 15px;
+    }
+    
+    .alert-warning-custom h5 i {
+        margin-right: 10px;
+    }
+    
+    .alert-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .alert-list li {
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(237, 137, 54, 0.15);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .alert-list li:last-child {
+        border-bottom: none;
+    }
+    
+    .btn-price-sm {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border: none;
+        border-radius: 12px;
+        padding: 5px 16px;
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .btn-price-sm:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(40, 167, 69, 0.3);
+        color: white;
+    }
+    
+    /* Kartoçka */
+    .list-card {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(20px);
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .list-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Tablisa stilleri */
+    .table-custom {
+        margin: 0;
+    }
+    
+    .table-custom thead th {
+        background: linear-gradient(135deg, #f8f9fa, #ffffff);
+        color: #4a5568;
+        font-weight: 700;
+        padding: 16px 18px;
+        border: none;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .table-custom tbody td {
+        padding: 14px 18px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+        color: #2d3748;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .table-custom tbody tr {
+        transition: all 0.3s ease;
+    }
+    
+    .table-custom tbody tr:hover {
+        background: linear-gradient(90deg, rgba(102, 126, 234, 0.04), rgba(118, 75, 162, 0.04));
+    }
+    
+    /* Badge stilleri */
+    .badge-status {
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.7rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .badge-warning {
+        background: linear-gradient(135deg, #fff3e0, #ffe4cc);
+        color: #ed8936;
+        border: 1px solid rgba(237, 137, 54, 0.2);
+    }
+    
+    .badge-success {
+        background: linear-gradient(135deg, #e6f7e6, #d1f2d1);
+        color: #38a169;
+        border: 1px solid rgba(56, 161, 105, 0.2);
+    }
+    
+    .badge-info {
+        background: linear-gradient(135deg, #e3f2fd, #d1ecf9);
+        color: #3182ce;
+        border: 1px solid rgba(49, 130, 206, 0.2);
+    }
+    
+    /* Gör düwmesi */
+    .btn-view-sm {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 10px;
+        padding: 5px 12px;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        box-shadow: 0 2px 5px rgba(102, 126, 234, 0.2);
+    }
+    
+    .btn-view-sm:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(102, 126, 234, 0.3);
+        color: white;
+    }
+    
+    /* Hereket sütüni */
+    .action-cell {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    /* Boş ýagdaý */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+    
+    .empty-state p {
+        color: #a0aec0;
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .list-wrapper {
+            padding: 15px 0 30px;
+        }
+        
+        .page-header h2 {
+            font-size: 1.4rem;
+        }
+        
+        .page-header p {
+            font-size: 0.8rem;
+        }
+        
+        .btn-new {
+            padding: 6px 16px;
+            font-size: 0.8rem;
+        }
+        
+        .table-custom thead th,
+        .table-custom tbody td {
+            padding: 10px 12px;
+            font-size: 0.75rem;
+        }
+        
+        .alert-warning-custom {
+            padding: 15px;
+        }
+        
+        .alert-list li {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .action-cell {
+            flex-direction: column;
+        }
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+    }
+</style>
+
+<div class="list-wrapper">
+    <!-- Animasiýa fon -->
+    <div class="animated-bg-list"></div>
+    
+    <div class="container">
+        <!-- Sahypa başlygy -->
+        <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2>
+                    <i class="fas fa-scissors me-2" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                    Indiki tikmeli eşikler
+                </h2>
+                <p>
+                    <i class="fas fa-list me-1"></i>
+                    Ähli indiki tikmeli eşikleriň sanawy
+                </p>
+            </div>
+            <a href="{% url 'indiki_tikmeli_create' %}" class="btn-new">
+                <i class="fas fa-plus-circle"></i>
+                Täze eşik goş
+            </a>
+        </div>
+        
+        <!-- Baha bellenilmedik eşikler alert -->
+        {% if bahasyz_esikler %}
+        <div class="alert-warning-custom">
+            <h5>
+                <i class="fas fa-exclamation-triangle"></i>
+                Baha bellenilmedik eşikler ({{ bahasyz_esikler|length }} sany)
+            </h5>
+            <ul class="alert-list">
+                {% for esik in bahasyz_esikler %}
+                <li>
+                    <span>
+                        <i class="fas fa-tshirt me-2 text-warning"></i>
+                        <strong>{{ esik.esik_ady }}</strong> — {{ esik.musteri.ady }} {{ esik.musteri.familiyasy }}
+                    </span>
+                    <a href="{% url 'indiki_tikmeli_baha_belle' esik.pk %}" class="btn-price-sm">
+                        <i class="fas fa-tag"></i> Baha belle
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        
+        <!-- Esasy tablisa -->
+        <div class="list-card">
+            <div class="card-body p-0">
+                {% if esikler %}
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Müşderi</th>
+                                <th>Eşigiň ady</th>
+                                <th>Ölçegi</th>
+                                <th>Reňki</th>
+                                <th>Matanyň görnüşi</th>
+                                <th>Mukdary</th>
+                                <th>Bahasy</th>
+                                <th>Sene</th>
+                                <th>Hereket</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for esik in esikler %}
+                            <tr>
+                                <td><strong>{{ forloop.counter }}</strong></td>
+                                <td>
+                                    <i class="fas fa-user-circle me-1" style="color: #667eea;"></i>
+                                    {{ esik.musteri.ady }} {{ esik.musteri.familiyasy }}
+                                 </td>
+                                <td>{{ esik.esik_ady }}</td>
+                                <td>{{ esik.olcegi|default:"-" }}</td>
+                                <td>{{ esik.rengi|default:"-" }}</td>
+                                <td>{{ esik.mata_gornushi|default:"-" }}</td>
+                                <td><span class="badge-status badge-info">{{ esik.mukdary }} sany</span></td>
+                                <td>
+                                    {% if esik.bahasy > 0 %}
+                                        <span class="badge-status badge-success">
+                                            <i class="fas fa-check-circle"></i> {{ esik.bahasy }} TMT
+                                        </span>
+                                    {% else %}
+                                        <span class="badge-status badge-warning">
+                                            <i class="fas fa-clock"></i> Baha ýok
+                                        </span>
+                                    {% endif %}
+                                 </td>
+                                <td>
+                                    <i class="far fa-calendar-alt me-1 text-muted"></i>
+                                    {{ esik.doredilen_sene|date:"d.m.Y" }}
+                                 </td>
+                                <td> class="action-cell">
+                                    <a href="{% url 'indiki_tikmeli_detail' esik.pk %}" class="btn-view-sm">
+                                        <i class="fas fa-eye"></i> Gör
+                                    </a>
+                                    {% if not esik.bahasy or esik.bahasy == 0 %}
+                                    <a href="{% url 'indiki_tikmeli_baha_belle' esik.pk %}" class="btn-price-sm">
+                                        <i class="fas fa-tag"></i> Baha
+                                    </a>
+                                    {% endif %}
+                                    <!-- Üýtgetmek düwmesi indiki_tikmeli_edit URL ýok, şonuň üçin aýyryldy -->
+                                 </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-tshirt"></i>
+                    <p>Heniz indiki tikmeli eşik ýok</p>
+                    <a href="{% url 'indiki_tikmeli_create' %}" class="btn-new">
+                        <i class="fas fa-plus-circle"></i>
+                        Ilkinji eşigi goşuň
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tablisa setirlerine animasiýa
+    document.querySelectorAll('.table-custom tbody tr').forEach((row, index) => {
+        row.style.opacity = '0';
+        row.style.animation = `fadeInUp 0.4s ease-out ${index * 0.05}s forwards`;
+    });
+    
+    // Animasiýa stilini goş
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    console.log('📋 Indiki tikmeli eşikler list sahypasy - Tikinçi programmasy');
+</script>
+{% endblock %}

@@ -1,0 +1,513 @@
+{% extends 'base.html' %}
+
+{% block title %}Zakaz pozmak | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    
+    * {
+        font-family: 'Inter', sans-serif;
+    }
+    
+    /* Sahypa stilleri */
+    .delete-wrapper {
+        position: relative;
+        z-index: 1;
+        padding: 20px 0;
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+    }
+    
+    /* Premium gradient fon */
+    .animated-bg-delete {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        z-index: -2;
+    }
+    
+    .animated-bg-delete::before {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9d8fd 50%, #fef3c7 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 15s ease infinite;
+        opacity: 0.9;
+    }
+    
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Dekoratiw şekiller */
+    .shape-1, .shape-2, .shape-3 {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: -1;
+        animation: floatShape 20s infinite ease-in-out;
+    }
+    
+    .shape-1 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.1));
+        top: -100px;
+        left: -100px;
+    }
+    
+    .shape-2 {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(240, 147, 251, 0.25), rgba(102, 126, 234, 0.1));
+        bottom: -150px;
+        right: -150px;
+        animation-delay: 3s;
+    }
+    
+    .shape-3 {
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(79, 172, 254, 0.25), rgba(0, 242, 254, 0.1));
+        top: 50%;
+        left: 20%;
+        animation-delay: 6s;
+    }
+    
+    @keyframes floatShape {
+        0%, 100% {
+            transform: translate(0, 0) scale(1);
+        }
+        33% {
+            transform: translate(50px, -50px) scale(1.1);
+        }
+        66% {
+            transform: translate(-30px, 30px) scale(0.95);
+        }
+    }
+    
+    /* Sahypa başlygy */
+    .page-header {
+        margin-bottom: 30px;
+        animation: slideDown 0.6s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .page-header h2 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1a1a2e, #2d3748);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    
+    .page-header p {
+        color: #6c757d;
+        margin: 8px 0 0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .page-header p i {
+        color: #667eea;
+    }
+    
+    /* Kartoçka */
+    .delete-card {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(20px);
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .delete-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Kartoçka header */
+    .delete-header {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        padding: 22px 30px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .delete-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.15), transparent 70%);
+        animation: rotateSlow 20s linear infinite;
+    }
+    
+    @keyframes rotateSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .delete-header h4 {
+        color: white;
+        font-weight: 700;
+        font-size: 1.25rem;
+        margin: 0;
+        letter-spacing: -0.3px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .delete-header h4 i {
+        font-size: 1.3rem;
+    }
+    
+    /* Mazmun bölegi */
+    .delete-body {
+        padding: 30px;
+    }
+    
+    .warning-message {
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.08), rgba(200, 35, 51, 0.08));
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border-left: 4px solid #dc3545;
+    }
+    
+    .warning-message i {
+        font-size: 1.2rem;
+        margin-right: 10px;
+    }
+    
+    .warning-message .warning-icon {
+        color: #dc3545;
+        font-size: 1rem;
+    }
+    
+    .warning-message p {
+        margin: 0;
+        font-size: 0.9rem;
+    }
+    
+    .order-info {
+        background: rgba(102, 126, 234, 0.05);
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-bottom: 25px;
+    }
+    
+    .order-info p {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .order-info strong {
+        color: #2d3748;
+    }
+    
+    .order-info span {
+        color: #667eea;
+        font-weight: 600;
+    }
+    
+    .order-badge {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    
+    .alert-text {
+        background: #fff3cd;
+        border-radius: 14px;
+        padding: 12px 18px;
+        margin-bottom: 25px;
+        color: #856404;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .alert-text i {
+        font-size: 1rem;
+    }
+    
+    /* Düwmeler */
+    .btn-delete {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        border: none;
+        border-radius: 18px;
+        padding: 12px 28px;
+        color: white;
+        font-weight: 700;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(220, 53, 69, 0.25);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(220, 53, 69, 0.35);
+        color: white;
+    }
+    
+    .btn-cancel {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        border: none;
+        border-radius: 18px;
+        padding: 12px 28px;
+        color: white;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-cancel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(108, 117, 125, 0.3);
+        color: white;
+    }
+    
+    .button-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 10px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .delete-wrapper {
+            padding: 15px 0;
+        }
+        
+        .page-header h2 {
+            font-size: 1.3rem;
+        }
+        
+        .delete-header {
+            padding: 18px 22px;
+        }
+        
+        .delete-header h4 {
+            font-size: 1rem;
+        }
+        
+        .delete-body {
+            padding: 22px;
+        }
+        
+        .warning-message {
+            padding: 15px;
+        }
+        
+        .order-info {
+            padding: 12px 16px;
+        }
+        
+        .button-group {
+            flex-direction: column;
+        }
+        
+        .btn-delete, .btn-cancel {
+            justify-content: center;
+            width: 100%;
+        }
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+    }
+</style>
+
+<div class="delete-wrapper">
+    <!-- Animasiýa fon -->
+    <div class="animated-bg-delete"></div>
+    
+    <!-- Dekoratiw şekiller -->
+    <div class="shape-1"></div>
+    <div class="shape-2"></div>
+    <div class="shape-3"></div>
+    
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                
+                <!-- Sahypa başlygy -->
+                <div class="page-header">
+                    <h2>
+                        <i class="fas fa-trash-alt me-2" style="background: linear-gradient(135deg, #dc3545, #c82333); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                        Zakaz pozmak
+                    </h2>
+                    <p>
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        Zakazy ulgamdan pozmak
+                    </p>
+                </div>
+                
+                <div class="delete-card">
+                    <!-- Header -->
+                    <div class="delete-header">
+                        <h4>
+                            <i class="fas fa-trash-alt"></i>
+                            Zakaz pozmak
+                        </h4>
+                    </div>
+                    
+                    <!-- Mazmun -->
+                    <div class="delete-body">
+                        <!-- Esasy sorag -->
+                        <div class="warning-message">
+                            <p>
+                                <i class="fas fa-question-circle warning-icon"></i>
+                                Siz <strong>"{{ obj.esik_ady }}"</strong> zakazyny pozmak isleýärsiňizmi?
+                            </p>
+                        </div>
+                        
+                        <!-- Zakaz maglumatlary -->
+                        <div class="order-info">
+                            <p>
+                                <i class="fas fa-info-circle" style="color: #667eea;"></i>
+                                <strong>Zakaz:</strong> <span>{{ obj.esik_ady }}</span>
+                                {% if obj.musteri %}
+                                <span class="order-badge">
+                                    <i class="fas fa-user"></i> {{ obj.musteri.ady }}
+                                </span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        
+                        <!-- Duýduryş -->
+                        <div class="alert-text">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Üns beriň!</strong> Bu amal yzyna gaýtaryp bolmaýar. Zakaz pozulandan soň, ony dikeldip bilmersiňiz.
+                        </div>
+                        
+                        <!-- Form we düwmeler -->
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="button-group">
+                                <button type="submit" class="btn-delete" id="deleteBtn">
+                                    <i class="fas fa-check-circle"></i>
+                                    Hawa, poz
+                                </button>
+                                <a href="{% url 'zakaz_list' %}" class="btn-cancel">
+                                    <i class="fas fa-times"></i>
+                                    Ýok, yzyna
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Pozmak düwmesine baslanda tassyklama we loading
+    const deleteBtn = document.getElementById('deleteBtn');
+    
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', function(e) {
+            // Tassyklama gösterme (opsional)
+            if (!confirm('Zakazy pozmak isleýärsiňizmi? Bu amal yzyna gaýtaryp bolmaz!')) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Loading animasiýasy
+            this.classList.add('loading');
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Pozulýar...';
+            this.disabled = true;
+        });
+    }
+    
+    console.log('🗑️ Zakaz pozmak sahypasy - Tikinçi programmasy');
+</script>
+
+<style>
+    /* Loading animasiýasy */
+    .btn-delete.loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+    
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    .fa-spin {
+        animation: spin 1s linear infinite;
+    }
+</style>
+
+{% endblock %}

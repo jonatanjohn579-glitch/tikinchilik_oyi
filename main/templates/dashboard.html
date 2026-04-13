@@ -1,0 +1,642 @@
+<!-- templates/dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Baş sahypa | Tikinçi Programmasy{% endblock %}
+
+{% block content %}
+<style>
+    /* Dashboard sahypasy - base.html bilen sazlaşykly dizaýn */
+    
+    /* Esasy wrapper */
+    .dashboard-wrapper {
+        position: relative;
+        z-index: 1;
+        min-height: 75vh;
+        padding: 20px 0;
+    }
+    
+    /* Salamlaşma bölegi - Glassmorphism */
+    .welcome-section {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 35px;
+        padding: 40px 45px;
+        margin-bottom: 45px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        animation: slideDown 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+    
+    .welcome-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(102, 126, 234, 0.1), transparent 70%);
+        animation: rotateSlow 30s linear infinite;
+    }
+    
+    @keyframes rotateSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-50px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+    
+    .welcome-icon {
+        width: 85px;
+        height: 85px;
+        background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+        border-radius: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 25px;
+        animation: iconFloat 3s ease-in-out infinite;
+        box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+        position: relative;
+        z-index: 1;
+    }
+    
+    @keyframes iconFloat {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-12px);
+        }
+    }
+    
+    .welcome-icon i {
+        font-size: 2.3rem;
+        color: white;
+    }
+    
+    .welcome-text h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .welcome-text p {
+        color: #6c757d;
+        margin: 8px 0 0;
+        font-weight: 500;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .welcome-text p i {
+        color: #667eea;
+    }
+    
+    /* Stat kartoçkalary - Premium dizaýn */
+    .stat-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        cursor: pointer;
+        animation: fadeInUp 0.8s ease-out;
+        animation-fill-mode: both;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stat-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        transition: left 0.6s ease;
+    }
+    
+    .stat-card:hover::after {
+        left: 100%;
+    }
+    
+    .stat-card-primary {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.95), rgba(118, 75, 162, 0.95));
+    }
+    
+    .stat-card-success {
+        background: linear-gradient(135deg, rgba(17, 153, 142, 0.95), rgba(56, 239, 125, 0.95));
+    }
+    
+    .stat-card-info {
+        background: linear-gradient(135deg, rgba(79, 172, 254, 0.95), rgba(0, 242, 254, 0.95));
+    }
+    
+    .stat-icon {
+        width: 65px;
+        height: 65px;
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover .stat-icon {
+        transform: scale(1.05) rotate(5deg);
+    }
+    
+    .stat-icon i {
+        font-size: 2rem;
+        color: white;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin: 12px 0;
+        line-height: 1;
+        color: white;
+        letter-spacing: -1px;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.95;
+        margin-bottom: 18px;
+        color: rgba(255, 255, 255, 0.95);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .stat-link {
+        color: rgba(255, 255, 255, 0.95);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+    
+    .stat-link:hover {
+        transform: translateX(8px);
+        color: white;
+        gap: 12px;
+    }
+    
+    /* Soňky zakazlar - Premium tablisa */
+    .recent-orders {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        margin-top: 35px;
+        animation: fadeInUp 0.8s ease-out 0.4s both;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+    
+    .recent-orders-header {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        padding: 25px 30px;
+        border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+    }
+    
+    .recent-orders-header h5 {
+        color: #1a1a2e;
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.3rem;
+    }
+    
+    .recent-orders-header i {
+        margin-right: 12px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-size: 1.2rem;
+    }
+    
+    .table-custom {
+        margin: 0;
+    }
+    
+    .table-custom thead th {
+        background: linear-gradient(135deg, #f8f9fa, #ffffff);
+        color: #4a5568;
+        font-weight: 700;
+        padding: 18px 25px;
+        border: none;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .table-custom tbody td {
+        padding: 18px 25px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+        color: #2d3748;
+        font-weight: 500;
+    }
+    
+    .table-custom tbody tr {
+        transition: all 0.3s ease;
+    }
+    
+    .table-custom tbody tr:hover {
+        background: linear-gradient(90deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+        transform: scale(1.01);
+    }
+    
+    /* Status badge - Premium */
+    .badge-status {
+        padding: 7px 14px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .badge-waiting {
+        background: linear-gradient(135deg, #fff3e0, #ffe4cc);
+        color: #ed8936;
+        border: 1px solid rgba(237, 137, 54, 0.2);
+    }
+    
+    .badge-processing {
+        background: linear-gradient(135deg, #e3f2fd, #d1ecf9);
+        color: #3182ce;
+        border: 1px solid rgba(49, 130, 206, 0.2);
+    }
+    
+    .badge-ready {
+        background: linear-gradient(135deg, #e6f7e6, #d1f2d1);
+        color: #38a169;
+        border: 1px solid rgba(56, 161, 105, 0.2);
+    }
+    
+    .badge-delivered {
+        background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+        color: #718096;
+        border: 1px solid rgba(113, 128, 150, 0.2);
+    }
+    
+    /* Düwmeler - Premium */
+    .btn-view {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        padding: 7px 20px;
+        border-radius: 14px;
+        color: white;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-view:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    .btn-custom {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 12px 32px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-custom:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    
+    /* Boş ýagdaý */
+    .empty-state {
+        text-align: center;
+        padding: 70px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 5rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state p {
+        color: #a0aec0;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .dashboard-wrapper {
+            padding: 15px 0;
+        }
+        
+        .welcome-section {
+            padding: 25px 20px;
+        }
+        
+        .welcome-icon {
+            width: 60px;
+            height: 60px;
+            margin-right: 15px;
+        }
+        
+        .welcome-icon i {
+            font-size: 1.6rem;
+        }
+        
+        .welcome-text h1 {
+            font-size: 1.4rem;
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+        }
+        
+        .stat-icon i {
+            font-size: 1.5rem;
+        }
+        
+        .table-custom thead th,
+        .table-custom tbody td {
+            padding: 12px 15px;
+            font-size: 0.8rem;
+        }
+        
+        .recent-orders-header {
+            padding: 18px 20px;
+        }
+        
+        .recent-orders-header h5 {
+            font-size: 1.1rem;
+        }
+        
+        .badge-status {
+            padding: 4px 10px;
+            font-size: 0.7rem;
+        }
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <!-- Salamlaşma bölegi -->
+    <div class="welcome-section">
+        <div class="d-flex align-items-center flex-wrap">
+            <div class="welcome-icon">
+                <i class="fas fa-hand-sparkles"></i>
+            </div>
+            <div class="welcome-text">
+                <h1>
+                    ✨ Hoş geldiňiz, {{ user.first_name|default:user.username }}! ✨
+                </h1>
+                <p>
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    {{ now|date:"l, d F Y" }}
+                    <span class="mx-2">•</span>
+                    <i class="fas fa-clock me-1"></i>
+                    <span id="currentTime"></span>
+                    <span class="mx-2">•</span>
+                    <i class="fas fa-chart-line me-1"></i>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistikalar -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card stat-card-primary p-4">
+                <div class="stat-icon">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+                <div class="stat-number">{{ zakaz_sany|default:"0" }}</div>
+                <div class="stat-label">Garaşylýan zakazlar</div>
+                <a href="{% url 'zakaz_list' %}" class="stat-link">
+                    Görüp başla <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-card-success p-4">
+                <div class="stat-icon">
+                    <i class="fas fa-tshirt"></i>
+                </div>
+                <div class="stat-number">{{ tayyar_sany|default:"0" }}</div>
+                <div class="stat-label">Taýýar eşikler</div>
+                <a href="{% url 'tayyar_esik_list' %}" class="stat-link">
+                    Görüp başla <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-card-info p-4">
+                <div class="stat-icon">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+                <div class="stat-number">{{ musteri_sany|default:"0" }}</div>
+                <div class="stat-label">Müşderiler</div>
+                <a href="{% url 'musteri_list' %}" class="stat-link">
+                    Görüp başla <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Soňky zakazlar -->
+    <div class="recent-orders">
+        <div class="recent-orders-header">
+            <h5>
+                <i class="fas fa-history"></i>
+                Soňky 5 zakaz
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if sohy_zakazlar %}
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user me-2"></i>Müşderi</th>
+                            <th><i class="fas fa-tshirt me-2"></i>Eşik</th>
+                            <th><i class="fas fa-tag me-2"></i>Ýagdaýy</th>
+                            <th><i class="fas fa-calendar me-2"></i>Sene</th>
+                            <th><i class="fas fa-cog me-2"></i>Hereket</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for zakaz in sohy_zakazlar %}
+                        <tr>
+                            <td>
+                                <strong>{{ zakaz.musteri.ady }} {{ zakaz.musteri.familiyasy }}</strong>
+                                <br>
+                                <small class="text-muted">ID: #{{ zakaz.id }}</small>
+                            </td>
+                            <td>{{ zakaz.esik_ady }}</td>
+                            <td>
+                                {% if zakaz.durum == 'garasylyar' %}
+                                    <span class="badge-status badge-waiting">
+                                        <i class="fas fa-hourglass-half"></i> Garaşylýar
+                                    </span>
+                                {% elif zakaz.durum == 'islenyar' %}
+                                    <span class="badge-status badge-processing">
+                                        <i class="fas fa-cog fa-spin"></i> Işlenýär
+                                    </span>
+                                {% elif zakaz.durum == 'tayyar' %}
+                                    <span class="badge-status badge-ready">
+                                        <i class="fas fa-check-circle"></i> Taýýar
+                                    </span>
+                                {% else %}
+                                    <span class="badge-status badge-delivered">
+                                        <i class="fas fa-box"></i> Gowşuryldy
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <i class="far fa-calendar-alt me-1 text-muted"></i>
+                                {{ zakaz.doredilen_sene|date:"d.m.Y" }}
+                            </td>
+                            <td>
+                                <a href="{% url 'zakaz_detail' zakaz.id %}" class="btn btn-view">
+                                    <i class="fas fa-eye me-1"></i> Gör
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>Entäk zakaz ýok</p>
+                <a href="{% url 'zakaz_create' %}" class="btn btn-custom mt-3">
+                    <i class="fas fa-plus-circle me-2"></i>Täze zakaz goş
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Canly sagat
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('tk-TM', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const timeElement = document.getElementById('currentTime');
+        if (timeElement) {
+            timeElement.textContent = timeString;
+        }
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+    
+    // Stat kartoçkalaryna kliklenende animasiýa
+    document.querySelectorAll('.stat-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+            if (!e.target.closest('.stat-link')) {
+                const link = this.querySelector('.stat-link');
+                if (link) {
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        window.location.href = link.getAttribute('href');
+                    }, 150);
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                }
+            }
+        });
+    });
+    
+    // Tablisa setirlerine animasiýa
+    const rows = document.querySelectorAll('.table-custom tbody tr');
+    rows.forEach((row, index) => {
+        row.style.opacity = '0';
+        row.style.animation = `fadeInUp 0.5s ease-out ${index * 0.08}s forwards`;
+    });
+    
+    // Animasiýa stilini goş
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    console.log('🌟 Tikinçi programmasyna hoş geldiňiz! 🌟');
+</script>
+{% endblock %}
